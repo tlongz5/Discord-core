@@ -24,15 +24,15 @@ import static org.springframework.http.HttpStatus.*;
 @Service
 @Transactional
 public class ServerRoleService {
-    private final ChannelPermissionRepo overrides;
+    private final ChannelPermissionRepo channelPermissionRepo;
     private final ServerRepo servers;
     private final ServerRoleRepo roles;
     private final ServerMemberRepo members;
     private final ServerAccessService access;
 
     public ServerRoleService(ServerRepo servers, ServerRoleRepo roles, ServerMemberRepo members,
-                             ServerAccessService access, ChannelPermissionRepo overrides) {
-        this.overrides = overrides;
+                             ServerAccessService access, ChannelPermissionRepo channelPermissionRepo) {
+        this.channelPermissionRepo = channelPermissionRepo;
         this.servers = servers;
         this.roles = roles;
         this.members = members;
@@ -122,7 +122,7 @@ public class ServerRoleService {
         requireControl(actor, role.getPosition(), role.getPermissions());
         // A zero-bit role can still grant access to private channels.
         if (!Permissions.hasPermission(actor.permissions(), Permissions.ADMINISTRATOR)
-                && overrides.existsByRole_RoleId(role.getRoleId())) {
+                && channelPermissionRepo.existsByRole_RoleId(role.getRoleId())) {
             throw new ServerAccessDeniedException();
         }
     }

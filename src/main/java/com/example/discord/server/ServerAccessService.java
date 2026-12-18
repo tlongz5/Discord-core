@@ -41,7 +41,7 @@ public class ServerAccessService {
     public Server requireMembership(String username, Long serverId) {
         Long userId = requireUserId(username);
         Server server = serverRepo.findById(serverId).orElseThrow(ServerNotFoundException::new);
-        if (!server.isOwner(userId) && !serverMemberRepo.existsById(new ServerMemberId(serverId, userId))) {
+        if (!server.isOwner(userId) && !serverMemberRepo.isActiveMember(new ServerMemberId(serverId, userId))) {
             throw new ServerAccessDeniedException();
         }
         return server;
@@ -86,7 +86,12 @@ public class ServerAccessService {
         return access(username, serverRepo.findById(serverId).orElseThrow(ServerNotFoundException::new));
     }
 
-    public record Access(Long userId, boolean owner, long permissions, int highestPosition, Set<Long> roleIds) {
+    public record Access(
+            Long userId,
+            boolean owner,
+            long permissions,
+            int highestPosition,
+            Set<Long> roleIds) {
         public void require(long required) {
             if (!owner && !Permissions.hasPermission(permissions, required)) {
                 throw new ServerAccessDeniedException();

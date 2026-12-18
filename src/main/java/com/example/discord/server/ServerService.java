@@ -6,6 +6,8 @@ import com.example.discord.channel.ChannelType;
 import com.example.discord.server.dto.CreateServerRequest;
 import com.example.discord.server.dto.ServerResponse;
 import com.example.discord.server.dto.UpdateServerRequest;
+import com.example.discord.server.invite.ServerInviteRepo;
+import com.example.discord.server.member.ServerBanRepo;
 import com.example.discord.server.member.ServerMember;
 import com.example.discord.server.member.ServerMemberRepo;
 import com.example.discord.server.role.ServerRole;
@@ -22,6 +24,8 @@ public class ServerService {
     private final ServerRepo serverRepo;
     private final ServerAccessService serverAccessService;
     private final ServerMemberRepo serverMemberRepo;
+    private final ServerBanRepo serverBanRepo;
+    private final ServerInviteRepo serverInviteRepo;
     private final ServerRoleRepo serverRoleRepo;
     private final ChannelRepo channelRepo;
 
@@ -29,12 +33,16 @@ public class ServerService {
             ServerRepo serverRepo,
             ServerAccessService serverAccessService,
             ServerMemberRepo serverMemberRepo,
+            ServerBanRepo serverBanRepo,
+            ServerInviteRepo serverInviteRepo,
             ServerRoleRepo serverRoleRepo,
             ChannelRepo channelRepo
     ) {
         this.serverRepo = serverRepo;
         this.serverAccessService = serverAccessService;
         this.serverMemberRepo = serverMemberRepo;
+        this.serverBanRepo = serverBanRepo;
+        this.serverInviteRepo = serverInviteRepo;
         this.serverRoleRepo = serverRoleRepo;
         this.channelRepo = channelRepo;
     }
@@ -88,6 +96,8 @@ public class ServerService {
         Server server = serverAccessService.requireOwnerForUpdate(username, serverId);
         channelRepo.deleteByServerId(serverId);
         serverMemberRepo.deleteAllMembersInServer(serverId);
+        serverBanRepo.deleteForServer(serverId);
+        serverInviteRepo.deleteForServer(serverId);
         serverRoleRepo.deleteByServerId(serverId);
         serverRepo.delete(server);
     }

@@ -13,6 +13,8 @@ public interface ServerRoleRepo
 
     Optional<ServerRole> findByServerIdAndRoleId(Long serverId, Long roleId);
 
+    Optional<ServerRole> findByServerIdAndPosition(Long serverId, int position);
+
     @Modifying
     @Query("delete from ServerRole r where r.serverId = :serverId")
     void deleteByServerId(@Param("serverId") Long serverId);

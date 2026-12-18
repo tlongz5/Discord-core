@@ -30,8 +30,15 @@ public interface ServerMemberRepo extends JpaRepository<ServerMember, ServerMemb
             select r from ServerMember m, ServerRole r
             where m.id = :id and r.serverId = m.id.serverId
               and r.roleId member of m.roleIds
+              and not exists (select 1 from ServerBan b where b.id = m.id)
             """)
     List<ServerRole> findRoles(@Param("id") ServerMemberId id);
+
+    @Query("""
+            select count(m) > 0 from ServerMember m
+            where m.id = :id and not exists (select 1 from ServerBan b where b.id = m.id)
+            """)
+    boolean isActiveMember(ServerMemberId id);
 
     @Modifying
     @Query(value = "delete from server_member_roles where server_id = :serverId and role_id = :roleId",
