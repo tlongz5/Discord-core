@@ -1,0 +1,1508 @@
+{
+  "avatars": [
+    {
+      "id": "luna",
+      "name": "Luna",
+      "group": "Piko"
+    },
+    {
+      "id": "com",
+      "name": "Cốm",
+      "group": "Piko"
+    },
+    {
+      "id": "dau",
+      "name": "Dâu",
+      "group": "Piko"
+    },
+    {
+      "id": "echo",
+      "name": "Echo",
+      "group": "Piko"
+    },
+    {
+      "id": "miso",
+      "name": "Miso",
+      "group": "Piko"
+    },
+    {
+      "id": "bong",
+      "name": "Bông",
+      "group": "Piko"
+    },
+    {
+      "id": "mun",
+      "name": "Mun",
+      "group": "Piko"
+    },
+    {
+      "id": "tofu",
+      "name": "Tofu",
+      "group": "Piko"
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "group": "Piko"
+    },
+    {
+      "id": "mam",
+      "name": "Mầm",
+      "group": "Piko"
+    },
+    {
+      "id": "byte",
+      "name": "Byte",
+      "group": "Piko"
+    },
+    {
+      "id": "mi",
+      "name": "Mì",
+      "group": "Piko"
+    },
+    {
+      "id": "cocoa",
+      "name": "Gấu cacao",
+      "group": "Muông thú"
+    },
+    {
+      "id": "russet",
+      "name": "Cáo đỏ",
+      "group": "Muông thú"
+    },
+    {
+      "id": "koala",
+      "name": "Koala",
+      "group": "Muông thú"
+    },
+    {
+      "id": "truffle",
+      "name": "Heo hồng",
+      "group": "Muông thú"
+    },
+    {
+      "id": "walnut",
+      "name": "Chuột sóc",
+      "group": "Muông thú"
+    },
+    {
+      "id": "snowy",
+      "name": "Cú tuyết",
+      "group": "Muông thú"
+    },
+    {
+      "id": "bamboo",
+      "name": "Gấu trúc đỏ",
+      "group": "Muông thú"
+    },
+    {
+      "id": "mabel",
+      "name": "Bò sữa",
+      "group": "Muông thú"
+    },
+    {
+      "id": "fin",
+      "name": "Hải cẩu",
+      "group": "Muông thú"
+    },
+    {
+      "id": "berry",
+      "name": "Chuột dâu",
+      "group": "Muông thú"
+    },
+    {
+      "id": "maple",
+      "name": "Hươu lá",
+      "group": "Muông thú"
+    },
+    {
+      "id": "onyx",
+      "name": "Sói xám",
+      "group": "Muông thú"
+    },
+    {
+      "id": "wool",
+      "name": "Cừu mây",
+      "group": "Muông thú"
+    },
+    {
+      "id": "rocky",
+      "name": "Gấu mèo",
+      "group": "Muông thú"
+    },
+    {
+      "id": "lemon",
+      "name": "Gà con",
+      "group": "Muông thú"
+    },
+    {
+      "id": "prism",
+      "name": "Vẹt biển",
+      "group": "Muông thú"
+    },
+    {
+      "id": "pico",
+      "name": "Chim cánh cụt đá",
+      "group": "Muông thú"
+    },
+    {
+      "id": "mocha",
+      "name": "Chó tai cụp",
+      "group": "Muông thú"
+    },
+    {
+      "id": "marble",
+      "name": "Mèo tam thể",
+      "group": "Muông thú"
+    },
+    {
+      "id": "orca",
+      "name": "Cá voi",
+      "group": "Muông thú"
+    },
+    {
+      "id": "aero",
+      "name": "Cá mập",
+      "group": "Muông thú"
+    },
+    {
+      "id": "olive",
+      "name": "Rùa nhỏ",
+      "group": "Muông thú"
+    },
+    {
+      "id": "coral",
+      "name": "Bạch tuộc",
+      "group": "Muông thú"
+    },
+    {
+      "id": "crab",
+      "name": "Cua lửa",
+      "group": "Muông thú"
+    },
+    {
+      "id": "honey",
+      "name": "Ong mật",
+      "group": "Muông thú"
+    },
+    {
+      "id": "quill",
+      "name": "Nhím hạt dẻ",
+      "group": "Muông thú"
+    },
+    {
+      "id": "dumbo",
+      "name": "Voi tím",
+      "group": "Muông thú"
+    },
+    {
+      "id": "rex",
+      "name": "Sư tử nắng",
+      "group": "Muông thú"
+    },
+    {
+      "id": "jade",
+      "name": "Rồng ngọc",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "pearl",
+      "name": "Kỳ lân",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "jelly",
+      "name": "Thạch sao",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "cyclops",
+      "name": "Mắt trăng",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "noct",
+      "name": "Phù thủy đêm",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "pyro",
+      "name": "Tinh linh lửa",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "frost",
+      "name": "Tinh linh băng",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "boo",
+      "name": "Ma bánh trôi",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "thorn",
+      "name": "Quỷ ớt",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "dust",
+      "name": "Bụi sao",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "skully",
+      "name": "Sọ tím",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "willow",
+      "name": "Mộc thần",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "sphinx",
+      "name": "Mèo sa mạc",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "dream",
+      "name": "Thần ngủ",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "batty",
+      "name": "Ma cà rồng",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "solar",
+      "name": "Thần mặt trời",
+      "group": "Kỳ ảo"
+    },
+    {
+      "id": "peach",
+      "name": "Đào hồng",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "pudding",
+      "name": "Caramen",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "rice",
+      "name": "Cơm nắm",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "milk",
+      "name": "Trà sữa",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "burger",
+      "name": "Bánh kẹp",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "toast",
+      "name": "Bánh mì bơ",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "mori",
+      "name": "Nấm rừng",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "melon",
+      "name": "Dưa hấu",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "avo",
+      "name": "Bơ sáp",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "donut",
+      "name": "Donut dâu",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "latte",
+      "name": "Ca cao nóng",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "nori",
+      "name": "Sushi cá hồi",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "matcha",
+      "name": "Kem trà xanh",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "pepper",
+      "name": "Cà chua",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "pumpkin",
+      "name": "Bí ngô",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "fries",
+      "name": "Khoai chiên",
+      "group": "Quán nhỏ"
+    },
+    {
+      "id": "dj",
+      "name": "DJ",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "baker",
+      "name": "Đầu bếp",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "pirate",
+      "name": "Thuyền trưởng",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "skate",
+      "name": "Trượt ván",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "artist",
+      "name": "Họa sĩ",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "scout",
+      "name": "Thám hiểm",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "sakura",
+      "name": "Kiếm sĩ",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "detective",
+      "name": "Thám tử",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "idol",
+      "name": "Ca sĩ",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "gamer",
+      "name": "Game thủ",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "chemist",
+      "name": "Nhà hóa học",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "hero",
+      "name": "Siêu anh hùng",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "ranger",
+      "name": "Kiểm lâm",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "punk",
+      "name": "Tay trống",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "nurse",
+      "name": "Y tá",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "pilot",
+      "name": "Phi công",
+      "group": "Hội nghề"
+    },
+    {
+      "id": "orbit",
+      "name": "Phi hành gia",
+      "group": "Vũ trụ"
+    },
+    {
+      "id": "zero",
+      "name": "Mèo máy",
+      "group": "Vũ trụ"
+    },
+    {
+      "id": "beep",
+      "name": "Máy chơi game",
+      "group": "Vũ trụ"
+    },
+    {
+      "id": "astro",
+      "name": "Người sao Hỏa",
+      "group": "Vũ trụ"
+    },
+    {
+      "id": "tune",
+      "name": "TV cổ",
+      "group": "Vũ trụ"
+    },
+    {
+      "id": "mecha",
+      "name": "Giáp thép",
+      "group": "Vũ trụ"
+    },
+    {
+      "id": "radar",
+      "name": "Trạm sóng",
+      "group": "Vũ trụ"
+    },
+    {
+      "id": "disk",
+      "name": "Đĩa bay",
+      "group": "Vũ trụ"
+    },
+    {
+      "id": "kuro",
+      "name": "Ninja",
+      "group": "Vũ trụ"
+    },
+    {
+      "id": "bolt",
+      "name": "Pin năng lượng",
+      "group": "Vũ trụ"
+    },
+    {
+      "id": "glitch",
+      "name": "Máy lỗi",
+      "group": "Vũ trụ"
+    },
+    {
+      "id": "cosmo",
+      "name": "Hành tinh",
+      "group": "Vũ trụ"
+    }
+  ],
+  "fx": [
+    {
+      "id": "nova",
+      "name": "Ngân hà",
+      "group": "Piko"
+    },
+    {
+      "id": "sugar",
+      "name": "Kẹo tim",
+      "group": "Piko"
+    },
+    {
+      "id": "flora",
+      "name": "Vườn hoa",
+      "group": "Piko"
+    },
+    {
+      "id": "reef",
+      "name": "Cá vàng",
+      "group": "Piko"
+    },
+    {
+      "id": "ember",
+      "name": "Lửa ấm",
+      "group": "Piko"
+    },
+    {
+      "id": "volt",
+      "name": "Tia điện",
+      "group": "Piko"
+    },
+    {
+      "id": "crescent",
+      "name": "Trăng non",
+      "group": "Thiên hà"
+    },
+    {
+      "id": "sunlight",
+      "name": "Mặt trời",
+      "group": "Thiên hà"
+    },
+    {
+      "id": "saturn",
+      "name": "Sao Thổ",
+      "group": "Thiên hà"
+    },
+    {
+      "id": "shooting",
+      "name": "Sao băng",
+      "group": "Thiên hà"
+    },
+    {
+      "id": "liftoff",
+      "name": "Phóng tên lửa",
+      "group": "Thiên hà"
+    },
+    {
+      "id": "saucer",
+      "name": "Đĩa bay",
+      "group": "Thiên hà"
+    },
+    {
+      "id": "visitor",
+      "name": "Khách lạ",
+      "group": "Thiên hà"
+    },
+    {
+      "id": "galaxy",
+      "name": "Thiên hà xoắn",
+      "group": "Thiên hà"
+    },
+    {
+      "id": "rays",
+      "name": "Cực quang",
+      "group": "Thiên hà"
+    },
+    {
+      "id": "terra",
+      "name": "Hành tinh xanh",
+      "group": "Thiên hà"
+    },
+    {
+      "id": "sakura",
+      "name": "Sakura",
+      "group": "Cỏ hoa"
+    },
+    {
+      "id": "clover",
+      "name": "Cỏ bốn lá",
+      "group": "Cỏ hoa"
+    },
+    {
+      "id": "daisy",
+      "name": "Cúc trắng",
+      "group": "Cỏ hoa"
+    },
+    {
+      "id": "lotus",
+      "name": "Hoa sen",
+      "group": "Cỏ hoa"
+    },
+    {
+      "id": "leaf",
+      "name": "Lá bạc hà",
+      "group": "Cỏ hoa"
+    },
+    {
+      "id": "tulip",
+      "name": "Tulip",
+      "group": "Cỏ hoa"
+    },
+    {
+      "id": "sunflower",
+      "name": "Hướng dương",
+      "group": "Cỏ hoa"
+    },
+    {
+      "id": "lavender",
+      "name": "Oải hương",
+      "group": "Cỏ hoa"
+    },
+    {
+      "id": "bamboo",
+      "name": "Trúc xanh",
+      "group": "Cỏ hoa"
+    },
+    {
+      "id": "succulent",
+      "name": "Xương rồng",
+      "group": "Cỏ hoa"
+    },
+    {
+      "id": "wave",
+      "name": "Sóng bạc",
+      "group": "Đại dương"
+    },
+    {
+      "id": "shell",
+      "name": "Vỏ sò",
+      "group": "Đại dương"
+    },
+    {
+      "id": "starfish",
+      "name": "Sao biển",
+      "group": "Đại dương"
+    },
+    {
+      "id": "jellyfish",
+      "name": "Sứa tím",
+      "group": "Đại dương"
+    },
+    {
+      "id": "anchor",
+      "name": "Mỏ neo",
+      "group": "Đại dương"
+    },
+    {
+      "id": "lifering",
+      "name": "Phao cứu sinh",
+      "group": "Đại dương"
+    },
+    {
+      "id": "ship",
+      "name": "Thuyền buồm",
+      "group": "Đại dương"
+    },
+    {
+      "id": "pearl",
+      "name": "Ngọc trai",
+      "group": "Đại dương"
+    },
+    {
+      "id": "coral",
+      "name": "San hô",
+      "group": "Đại dương"
+    },
+    {
+      "id": "whale",
+      "name": "Cá voi xanh",
+      "group": "Đại dương"
+    },
+    {
+      "id": "maple",
+      "name": "Phong đỏ",
+      "group": "Mùa trong năm"
+    },
+    {
+      "id": "acorn",
+      "name": "Hạt dẻ",
+      "group": "Mùa trong năm"
+    },
+    {
+      "id": "snow",
+      "name": "Bông tuyết",
+      "group": "Mùa trong năm"
+    },
+    {
+      "id": "snowman",
+      "name": "Người tuyết",
+      "group": "Mùa trong năm"
+    },
+    {
+      "id": "rain",
+      "name": "Mưa rào",
+      "group": "Mùa trong năm"
+    },
+    {
+      "id": "umbrella",
+      "name": "Ô cầu vồng",
+      "group": "Mùa trong năm"
+    },
+    {
+      "id": "spring",
+      "name": "Mầm xuân",
+      "group": "Mùa trong năm"
+    },
+    {
+      "id": "pine",
+      "name": "Rừng thông",
+      "group": "Mùa trong năm"
+    },
+    {
+      "id": "wind",
+      "name": "Gió lộng",
+      "group": "Mùa trong năm"
+    },
+    {
+      "id": "rainbow",
+      "name": "Cầu vồng",
+      "group": "Mùa trong năm"
+    },
+    {
+      "id": "berry",
+      "name": "Dâu tây",
+      "group": "Quà vặt"
+    },
+    {
+      "id": "cherry",
+      "name": "Anh đào",
+      "group": "Quà vặt"
+    },
+    {
+      "id": "citrus",
+      "name": "Cam ngọt",
+      "group": "Quà vặt"
+    },
+    {
+      "id": "grape",
+      "name": "Chùm nho",
+      "group": "Quà vặt"
+    },
+    {
+      "id": "kiwi",
+      "name": "Lát kiwi",
+      "group": "Quà vặt"
+    },
+    {
+      "id": "cookie",
+      "name": "Bánh quy",
+      "group": "Quà vặt"
+    },
+    {
+      "id": "candy",
+      "name": "Kẹo xoắn",
+      "group": "Quà vặt"
+    },
+    {
+      "id": "lolly",
+      "name": "Kẹo mút",
+      "group": "Quà vặt"
+    },
+    {
+      "id": "cupcake",
+      "name": "Bánh kem",
+      "group": "Quà vặt"
+    },
+    {
+      "id": "icepop",
+      "name": "Kem que",
+      "group": "Quà vặt"
+    },
+    {
+      "id": "sword",
+      "name": "Kiếm ánh sáng",
+      "group": "Phiêu lưu"
+    },
+    {
+      "id": "potion",
+      "name": "Thuốc phép",
+      "group": "Phiêu lưu"
+    },
+    {
+      "id": "wand",
+      "name": "Đũa thần",
+      "group": "Phiêu lưu"
+    },
+    {
+      "id": "ruby",
+      "name": "Hồng ngọc",
+      "group": "Phiêu lưu"
+    },
+    {
+      "id": "castle",
+      "name": "Lâu đài",
+      "group": "Phiêu lưu"
+    },
+    {
+      "id": "chest",
+      "name": "Kho báu",
+      "group": "Phiêu lưu"
+    },
+    {
+      "id": "dragon",
+      "name": "Vảy rồng",
+      "group": "Phiêu lưu"
+    },
+    {
+      "id": "scroll",
+      "name": "Cổ thư",
+      "group": "Phiêu lưu"
+    },
+    {
+      "id": "dice",
+      "name": "Xúc xắc",
+      "group": "Phiêu lưu"
+    },
+    {
+      "id": "wings",
+      "name": "Đôi cánh",
+      "group": "Phiêu lưu"
+    },
+    {
+      "id": "ribbon",
+      "name": "Nơ hồng",
+      "group": "Lễ hội"
+    },
+    {
+      "id": "lantern",
+      "name": "Đèn lồng",
+      "group": "Lễ hội"
+    },
+    {
+      "id": "lucky",
+      "name": "Lì xì",
+      "group": "Lễ hội"
+    },
+    {
+      "id": "bells",
+      "name": "Chuông đôi",
+      "group": "Lễ hội"
+    },
+    {
+      "id": "present",
+      "name": "Quà bí mật",
+      "group": "Lễ hội"
+    },
+    {
+      "id": "party",
+      "name": "Nón tiệc",
+      "group": "Lễ hội"
+    },
+    {
+      "id": "balloon",
+      "name": "Bóng bay",
+      "group": "Lễ hội"
+    },
+    {
+      "id": "candle",
+      "name": "Nến ước",
+      "group": "Lễ hội"
+    },
+    {
+      "id": "pumpkin",
+      "name": "Halloween",
+      "group": "Lễ hội"
+    },
+    {
+      "id": "firework",
+      "name": "Pháo hoa",
+      "group": "Lễ hội"
+    },
+    {
+      "id": "cassette",
+      "name": "Băng nhạc",
+      "group": "Điện tử"
+    },
+    {
+      "id": "record",
+      "name": "Đĩa nhạc",
+      "group": "Điện tử"
+    },
+    {
+      "id": "tunes",
+      "name": "Nốt nhạc",
+      "group": "Điện tử"
+    },
+    {
+      "id": "equalizer",
+      "name": "Nhịp bass",
+      "group": "Điện tử"
+    },
+    {
+      "id": "chip",
+      "name": "Vi mạch",
+      "group": "Điện tử"
+    },
+    {
+      "id": "pixel",
+      "name": "Khối pixel",
+      "group": "Điện tử"
+    },
+    {
+      "id": "headphones",
+      "name": "Tai nghe",
+      "group": "Điện tử"
+    },
+    {
+      "id": "cursor",
+      "name": "Con trỏ",
+      "group": "Điện tử"
+    },
+    {
+      "id": "battery",
+      "name": "Pin đầy",
+      "group": "Điện tử"
+    },
+    {
+      "id": "magnet",
+      "name": "Nam châm",
+      "group": "Điện tử"
+    },
+    {
+      "id": "paw",
+      "name": "Dấu chân",
+      "group": "Bạn nhỏ"
+    },
+    {
+      "id": "kitty",
+      "name": "Mèo con",
+      "group": "Bạn nhỏ"
+    },
+    {
+      "id": "bunny",
+      "name": "Thỏ ngọc",
+      "group": "Bạn nhỏ"
+    },
+    {
+      "id": "frog",
+      "name": "Ếch xanh",
+      "group": "Bạn nhỏ"
+    },
+    {
+      "id": "bee",
+      "name": "Ong vàng",
+      "group": "Bạn nhỏ"
+    },
+    {
+      "id": "butterfly",
+      "name": "Bướm đêm",
+      "group": "Bạn nhỏ"
+    },
+    {
+      "id": "fox",
+      "name": "Cáo nhỏ",
+      "group": "Bạn nhỏ"
+    },
+    {
+      "id": "panda",
+      "name": "Gấu bé",
+      "group": "Bạn nhỏ"
+    },
+    {
+      "id": "owl",
+      "name": "Cú đêm",
+      "group": "Bạn nhỏ"
+    },
+    {
+      "id": "duck",
+      "name": "Vịt vàng",
+      "group": "Bạn nhỏ"
+    },
+    {
+      "id": "ghost",
+      "name": "Hồn ma",
+      "group": "Thần thoại"
+    },
+    {
+      "id": "devil",
+      "name": "Sừng quỷ",
+      "group": "Thần thoại"
+    },
+    {
+      "id": "phoenix",
+      "name": "Phượng hoàng",
+      "group": "Thần thoại"
+    },
+    {
+      "id": "crown",
+      "name": "Vương miện",
+      "group": "Thần thoại"
+    }
+  ],
+  "icons": [
+    {
+      "id": "home",
+      "name": "Trang chủ",
+      "group": "Piko"
+    },
+    {
+      "id": "chat",
+      "name": "Trò chuyện",
+      "group": "Piko"
+    },
+    {
+      "id": "server",
+      "name": "Máy chủ",
+      "group": "Piko"
+    },
+    {
+      "id": "channel",
+      "name": "Kênh",
+      "group": "Piko"
+    },
+    {
+      "id": "voice",
+      "name": "Âm thanh",
+      "group": "Piko"
+    },
+    {
+      "id": "friends",
+      "name": "Bạn bè",
+      "group": "Piko"
+    },
+    {
+      "id": "bell",
+      "name": "Thông báo",
+      "group": "Piko"
+    },
+    {
+      "id": "settings",
+      "name": "Cài đặt",
+      "group": "Piko"
+    },
+    {
+      "id": "mic",
+      "name": "Micrô",
+      "group": "Piko"
+    },
+    {
+      "id": "mic-off",
+      "name": "Tắt mic",
+      "group": "Piko"
+    },
+    {
+      "id": "headset",
+      "name": "Tai nghe",
+      "group": "Piko"
+    },
+    {
+      "id": "video",
+      "name": "Video",
+      "group": "Piko"
+    },
+    {
+      "id": "call",
+      "name": "Cuộc gọi",
+      "group": "Piko"
+    },
+    {
+      "id": "share-screen",
+      "name": "Chia sẻ màn hình",
+      "group": "Piko"
+    },
+    {
+      "id": "speaker",
+      "name": "Loa",
+      "group": "Piko"
+    },
+    {
+      "id": "live",
+      "name": "Trực tiếp",
+      "group": "Piko"
+    },
+    {
+      "id": "send",
+      "name": "Gửi",
+      "group": "Piko"
+    },
+    {
+      "id": "add",
+      "name": "Thêm",
+      "group": "Piko"
+    },
+    {
+      "id": "image",
+      "name": "Hình ảnh",
+      "group": "Piko"
+    },
+    {
+      "id": "sticker",
+      "name": "Nhãn dán",
+      "group": "Piko"
+    },
+    {
+      "id": "smile",
+      "name": "Cười",
+      "group": "Piko"
+    },
+    {
+      "id": "gift",
+      "name": "Quà tặng",
+      "group": "Piko"
+    },
+    {
+      "id": "pin",
+      "name": "Ghim",
+      "group": "Piko"
+    },
+    {
+      "id": "search",
+      "name": "Tìm kiếm",
+      "group": "Piko"
+    },
+    {
+      "id": "bookmark",
+      "name": "Đánh dấu",
+      "group": "Piko"
+    },
+    {
+      "id": "star",
+      "name": "Yêu thích",
+      "group": "Piko"
+    },
+    {
+      "id": "shield",
+      "name": "Bảo vệ",
+      "group": "Piko"
+    },
+    {
+      "id": "lock",
+      "name": "Khóa",
+      "group": "Piko"
+    },
+    {
+      "id": "crown",
+      "name": "Vương miện",
+      "group": "Piko"
+    },
+    {
+      "id": "heart",
+      "name": "Trái tim",
+      "group": "Piko"
+    },
+    {
+      "id": "trash",
+      "name": "Xóa",
+      "group": "Piko"
+    },
+    {
+      "id": "logout",
+      "name": "Đăng xuất",
+      "group": "Piko"
+    },
+    {
+      "id": "menu",
+      "name": "Menu",
+      "group": "Điều hướng"
+    },
+    {
+      "id": "close",
+      "name": "Đóng",
+      "group": "Điều hướng"
+    },
+    {
+      "id": "back",
+      "name": "Quay lại",
+      "group": "Điều hướng"
+    },
+    {
+      "id": "next",
+      "name": "Tiếp theo",
+      "group": "Điều hướng"
+    },
+    {
+      "id": "expand",
+      "name": "Mở rộng",
+      "group": "Điều hướng"
+    },
+    {
+      "id": "collapse",
+      "name": "Thu nhỏ",
+      "group": "Điều hướng"
+    },
+    {
+      "id": "compass",
+      "name": "Khám phá",
+      "group": "Điều hướng"
+    },
+    {
+      "id": "inbox",
+      "name": "Hộp thư",
+      "group": "Điều hướng"
+    },
+    {
+      "id": "bold",
+      "name": "In đậm",
+      "group": "Soạn thảo"
+    },
+    {
+      "id": "italic",
+      "name": "In nghiêng",
+      "group": "Soạn thảo"
+    },
+    {
+      "id": "underline",
+      "name": "Gạch chân",
+      "group": "Soạn thảo"
+    },
+    {
+      "id": "strike",
+      "name": "Gạch ngang",
+      "group": "Soạn thảo"
+    },
+    {
+      "id": "code",
+      "name": "Đoạn mã",
+      "group": "Soạn thảo"
+    },
+    {
+      "id": "quote",
+      "name": "Trích dẫn",
+      "group": "Soạn thảo"
+    },
+    {
+      "id": "list",
+      "name": "Danh sách",
+      "group": "Soạn thảo"
+    },
+    {
+      "id": "spoiler",
+      "name": "Ẩn nội dung",
+      "group": "Soạn thảo"
+    },
+    {
+      "id": "reply",
+      "name": "Trả lời",
+      "group": "Tin nhắn"
+    },
+    {
+      "id": "forward",
+      "name": "Chuyển tiếp",
+      "group": "Tin nhắn"
+    },
+    {
+      "id": "edit",
+      "name": "Sửa",
+      "group": "Tin nhắn"
+    },
+    {
+      "id": "copy",
+      "name": "Sao chép",
+      "group": "Tin nhắn"
+    },
+    {
+      "id": "attach",
+      "name": "Đính kèm",
+      "group": "Tin nhắn"
+    },
+    {
+      "id": "link",
+      "name": "Liên kết",
+      "group": "Tin nhắn"
+    },
+    {
+      "id": "mention",
+      "name": "Nhắc tên",
+      "group": "Tin nhắn"
+    },
+    {
+      "id": "thread",
+      "name": "Chuỗi tin",
+      "group": "Tin nhắn"
+    },
+    {
+      "id": "poll",
+      "name": "Bình chọn",
+      "group": "Tin nhắn"
+    },
+    {
+      "id": "read",
+      "name": "Đã đọc",
+      "group": "Tin nhắn"
+    },
+    {
+      "id": "profile",
+      "name": "Hồ sơ",
+      "group": "Tài khoản"
+    },
+    {
+      "id": "invite",
+      "name": "Mời thành viên",
+      "group": "Tài khoản"
+    },
+    {
+      "id": "ban",
+      "name": "Chặn",
+      "group": "Tài khoản"
+    },
+    {
+      "id": "online",
+      "name": "Trực tuyến",
+      "group": "Tài khoản"
+    },
+    {
+      "id": "away",
+      "name": "Tạm vắng",
+      "group": "Tài khoản"
+    },
+    {
+      "id": "busy",
+      "name": "Bận",
+      "group": "Tài khoản"
+    },
+    {
+      "id": "invisible",
+      "name": "Ẩn trạng thái",
+      "group": "Tài khoản"
+    },
+    {
+      "id": "verified",
+      "name": "Đã xác minh",
+      "group": "Tài khoản"
+    },
+    {
+      "id": "bot",
+      "name": "Bot",
+      "group": "Tài khoản"
+    },
+    {
+      "id": "badge",
+      "name": "Huy hiệu",
+      "group": "Tài khoản"
+    },
+    {
+      "id": "key",
+      "name": "Chìa khóa",
+      "group": "Bảo mật"
+    },
+    {
+      "id": "unlock",
+      "name": "Mở khóa",
+      "group": "Bảo mật"
+    },
+    {
+      "id": "eye",
+      "name": "Hiển thị",
+      "group": "Bảo mật"
+    },
+    {
+      "id": "report",
+      "name": "Báo cáo",
+      "group": "Bảo mật"
+    },
+    {
+      "id": "warning",
+      "name": "Cảnh báo",
+      "group": "Bảo mật"
+    },
+    {
+      "id": "moderate",
+      "name": "Kiểm duyệt",
+      "group": "Bảo mật"
+    },
+    {
+      "id": "fingerprint",
+      "name": "Vân tay",
+      "group": "Bảo mật"
+    },
+    {
+      "id": "password",
+      "name": "Mật khẩu",
+      "group": "Bảo mật"
+    },
+    {
+      "id": "play",
+      "name": "Phát",
+      "group": "Đa phương tiện"
+    },
+    {
+      "id": "pause",
+      "name": "Tạm dừng",
+      "group": "Đa phương tiện"
+    },
+    {
+      "id": "stop",
+      "name": "Dừng",
+      "group": "Đa phương tiện"
+    },
+    {
+      "id": "music",
+      "name": "Nhạc",
+      "group": "Đa phương tiện"
+    },
+    {
+      "id": "camera",
+      "name": "Chụp ảnh",
+      "group": "Đa phương tiện"
+    },
+    {
+      "id": "video-off",
+      "name": "Tắt camera",
+      "group": "Đa phương tiện"
+    },
+    {
+      "id": "speaker-off",
+      "name": "Tắt loa",
+      "group": "Đa phương tiện"
+    },
+    {
+      "id": "hangup",
+      "name": "Kết thúc cuộc gọi",
+      "group": "Đa phương tiện"
+    },
+    {
+      "id": "calendar",
+      "name": "Lịch",
+      "group": "Tiện ích"
+    },
+    {
+      "id": "clock",
+      "name": "Đồng hồ",
+      "group": "Tiện ích"
+    },
+    {
+      "id": "download",
+      "name": "Tải xuống",
+      "group": "Tiện ích"
+    },
+    {
+      "id": "upload",
+      "name": "Tải lên",
+      "group": "Tiện ích"
+    },
+    {
+      "id": "folder",
+      "name": "Thư mục",
+      "group": "Tiện ích"
+    },
+    {
+      "id": "file",
+      "name": "Tệp",
+      "group": "Tiện ích"
+    },
+    {
+      "id": "palette",
+      "name": "Bảng màu",
+      "group": "Tiện ích"
+    },
+    {
+      "id": "language",
+      "name": "Ngôn ngữ",
+      "group": "Tiện ích"
+    },
+    {
+      "id": "game",
+      "name": "Trò chơi",
+      "group": "Cộng đồng"
+    },
+    {
+      "id": "trophy",
+      "name": "Cúp",
+      "group": "Cộng đồng"
+    },
+    {
+      "id": "diamond",
+      "name": "Kim cương",
+      "group": "Cộng đồng"
+    },
+    {
+      "id": "rocket",
+      "name": "Tên lửa",
+      "group": "Cộng đồng"
+    },
+    {
+      "id": "shop",
+      "name": "Cửa hàng",
+      "group": "Cộng đồng"
+    },
+    {
+      "id": "wallet",
+      "name": "Ví",
+      "group": "Cộng đồng"
+    },
+    {
+      "id": "sparkles",
+      "name": "Lấp lánh",
+      "group": "Cộng đồng"
+    },
+    {
+      "id": "cake",
+      "name": "Sinh nhật",
+      "group": "Cộng đồng"
+    }
+  ]
+}

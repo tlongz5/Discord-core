@@ -27,6 +27,9 @@ public class Message {
     @Column(nullable = false, length = 2000)
     private String content;
 
+    @Column(length = 2048)
+    private String attachmentUrl;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -35,9 +38,14 @@ public class Message {
     protected Message() {}
 
     public Message(Channel channel, AppUser author, String content) {
+        this(channel, author, content, null);
+    }
+
+    public Message(Channel channel, AppUser author, String content, String attachmentUrl) {
         this.channel = channel;
         this.author = author;
         this.content = content;
+        this.attachmentUrl = attachmentUrl;
         this.createdAt = Instant.now();
     }
 
@@ -52,6 +60,7 @@ public class Message {
     public Channel getChannel() { return channel; }
     public AppUser getAuthor() { return author; }
     public String getContent() { return content; }
+    public String getAttachmentUrl() { return attachmentUrl; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getEditedAt() { return editedAt; }
 }

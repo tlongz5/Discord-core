@@ -2,15 +2,12 @@ package com.example.discord.user.dto;
 
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Size;
-import org.hibernate.validator.constraints.URL;
 
 public class UpdateAvatarRequest {
     @Size(min = 1, max = 2048)
-    @URL(regexp = "https?://\\S+")
     private String avatarUrl;
 
     @Size(min = 1, max = 2048)
-    @URL(regexp = "https?://\\S+")
     private String avatarDecorationUrl;
 
     private boolean avatarProvided;

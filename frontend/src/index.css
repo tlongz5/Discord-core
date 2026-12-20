@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-overlay: rgba(255, 249, 245, 0.86);
+  --surface-bento: rgba(255, 253, 251, 0.82);
+  --surface-elevated: rgba(255, 249, 245, 0.92);
+  --surface-pill: rgba(249, 239, 232, 0.85);
+  --border-glass: rgba(146, 104, 88, 0.16);
+  --text-primary: #231924;
+  --text-secondary: #6B5763;
+  --text-muted: #937E89;
+  --bento-shadow: 0 16px 36px -18px rgba(120, 82, 70, 0.22), inset 0 1px 0 0 rgba(255, 255, 255, 0.78);
+}
+
+.dark {
+  --bg-overlay: rgba(15, 16, 33, 0.80);
+  --surface-bento: rgba(22, 24, 48, 0.76);
+  --surface-elevated: rgba(31, 34, 66, 0.86);
+  --surface-pill: rgba(255, 255, 255, 0.06);
+  --border-glass: rgba(255, 255, 255, 0.10);
+  --text-primary: #F7F5FF;
+  --text-secondary: #B9BCD8;
+  --text-muted: #7F84A8;
+  --bento-shadow: 0 16px 40px -16px rgba(6, 7, 20, 0.58), inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.piko-bg {
+  position: relative;
+  min-height: 100%;
+  height: 100%;
+  background-color: #0F1021;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.piko-bg-light {
+  background-color: #FFF9F5;
+}
+
+.piko-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-overlay);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  pointer-events: none;
+}
+
+.bento-card {
+  background: var(--surface-bento);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--bento-shadow);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 1rem;
+}
+
+.bento-modal {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-glass);
+  box-shadow: 0 28px 64px -20px rgba(4, 5, 18, 0.68);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  border-radius: 1.25rem;
+}
+
+.piko-pill {
+  background: var(--surface-pill);
+  border: 1px solid var(--border-glass);
+}
+
+.text-ink {
+  color: var(--text-primary);
+}
+.text-ink-soft {
+  color: var(--text-secondary);
+}
+.text-ink-muted {
+  color: var(--text-muted);
+}
+
+.piko-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 107, 139, 0.35) transparent;
+}
+.piko-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.piko-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 107, 139, 0.32);
+  border-radius: 9999px;
+}
+.piko-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 107, 139, 0.55);
+}
+.piko-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Override piko-avatar img sizing cleanly for both SVG and custom HTTPS URLs */
+.piko-avatar > img:first-child {
+  object-fit: cover;
+  aspect-ratio: 1;
+}
+.piko-avatar > img.piko-custom-photo {
+  image-rendering: auto;
+}
+.piko-avatar > img.piko-svg-art {
+  image-rendering: auto;
+}
+.piko-icon {
+  image-rendering: auto;
+}
+
+@keyframes pikoPopIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-pop-in {
+  animation: pikoPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes speakingPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.65), 0 0 22px rgba(45, 212, 191, 0.35); }
+  50% { box-shadow: 0 0 0 5px rgba(45, 212, 191, 0.9), 0 0 32px rgba(45, 212, 191, 0.55); }
+}
+.animate-speaking {
+  animation: speakingPulse 1.1s ease-in-out infinite;
+}

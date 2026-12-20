@@ -9,7 +9,7 @@ public class UpdateServerRequest {
     @Size(min = 2, max = 100)
     private String name;
 
-    @Size(max = 255)
+    @Size(max = 2048)
     private String iconUrl;
     private boolean iconUrlProvided;
 

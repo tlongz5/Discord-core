@@ -9,6 +9,7 @@ import com.example.discord.permission.Permissions;
 import com.example.discord.channel.ChannelAccessService;
 import com.example.discord.server.ServerAccessService.Access;
 import com.example.discord.server.exception.ServerAccessDeniedException;
+import com.example.discord.shared.piko.PikoManifest;
 import com.example.discord.user.UserRepo;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -30,12 +31,15 @@ public class MessageService {
     private final ChannelRepo channels;
     private final UserRepo users;
     private final ChannelAccessService access;
+    private final PikoManifest pikoManifest;
 
-    public MessageService(MessageRepo messages, ChannelRepo channels, UserRepo users, ChannelAccessService access) {
+    public MessageService(MessageRepo messages, ChannelRepo channels, UserRepo users,
+                          ChannelAccessService access, PikoManifest pikoManifest) {
         this.messages = messages;
         this.channels = channels;
         this.users = users;
         this.access = access;
+        this.pikoManifest = pikoManifest;
     }
 
     public void requireView(String username, Long channelId) {
@@ -63,7 +67,18 @@ public class MessageService {
         Channel channel = channels.findForMessage(channelId).orElseThrow(MessageService::missingChannel);
         Chat chat = requireTextChannel(username, channel);
         chat.actor().require(Permissions.SEND_MESSAGES);
-        Message message = new Message(chat.channel(), users.getReferenceById(chat.actor().userId()), request.content());
+        String content = request.content() == null ? "" : request.content();
+        String attachmentUrl = request.attachmentUrl();
+        if (attachmentUrl != null) {
+            if (!pikoManifest.isValidHttpUrl(attachmentUrl)) {
+                throw new ResponseStatusException(BAD_REQUEST, "Invalid attachmentUrl");
+            }
+            chat.actor().require(Permissions.ATTACH_FILES);
+        }
+        if (content.isBlank() && attachmentUrl == null) {
+            throw new ResponseStatusException(BAD_REQUEST, "Message content or attachmentUrl is required");
+        }
+        Message message = new Message(chat.channel(), users.getReferenceById(chat.actor().userId()), content, attachmentUrl);
         return MessageResponse.from(messages.save(message));
     }
 
@@ -71,6 +86,9 @@ public class MessageService {
     public MessageResponse edit(String username, Long channelId, Long id, @NotNull @Valid MessageRequest request) {
         Access actor = requireTextChannel(username, channelId).actor();
         actor.require(Permissions.SEND_MESSAGES);
+        if (request.content() == null || request.content().isBlank()) {
+            throw new ResponseStatusException(BAD_REQUEST, "Message content cannot be blank");
+        }
         Message message = messages.findForUpdate(channelId, id).orElseThrow(MessageService::missingMessage);
         if (!actor.userId().equals(message.getAuthor().getId())) {
             throw new ServerAccessDeniedException();

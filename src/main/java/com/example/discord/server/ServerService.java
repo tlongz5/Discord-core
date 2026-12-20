@@ -12,8 +12,11 @@ import com.example.discord.server.member.ServerMember;
 import com.example.discord.server.member.ServerMemberRepo;
 import com.example.discord.server.role.ServerRole;
 import com.example.discord.server.role.ServerRoleRepo;
+import com.example.discord.shared.piko.PikoManifest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -28,6 +31,7 @@ public class ServerService {
     private final ServerInviteRepo serverInviteRepo;
     private final ServerRoleRepo serverRoleRepo;
     private final ChannelRepo channelRepo;
+    private final PikoManifest pikoManifest;
 
     public ServerService(
             ServerRepo serverRepo,
@@ -36,7 +40,8 @@ public class ServerService {
             ServerBanRepo serverBanRepo,
             ServerInviteRepo serverInviteRepo,
             ServerRoleRepo serverRoleRepo,
-            ChannelRepo channelRepo
+            ChannelRepo channelRepo,
+            PikoManifest pikoManifest
     ) {
         this.serverRepo = serverRepo;
         this.serverAccessService = serverAccessService;
@@ -45,11 +50,15 @@ public class ServerService {
         this.serverInviteRepo = serverInviteRepo;
         this.serverRoleRepo = serverRoleRepo;
         this.channelRepo = channelRepo;
+        this.pikoManifest = pikoManifest;
     }
 
     @Transactional
     public ServerResponse createServer(String username, CreateServerRequest request) {
         Long userId = serverAccessService.requireUserId(username);
+        if (!pikoManifest.isValidServerIconOrUrl(request.iconUrl())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid iconUrl");
+        }
 
         // create server
         Server server = serverRepo.save(new Server(request.name(), request.iconUrl(), userId));
@@ -86,6 +95,9 @@ public class ServerService {
             server.rename(request.getName());
         }
         if (request.hasIconUrl()) {
+            if (!pikoManifest.isValidServerIconOrUrl(request.getIconUrl())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid iconUrl");
+            }
             server.changeIcon(request.getIconUrl());
         }
         return ServerResponse.from(server);

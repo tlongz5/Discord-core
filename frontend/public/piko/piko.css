@@ -1,0 +1,29 @@
+.piko-avatar {
+  display: inline-grid;
+  grid-template: 100% / 100%;
+  width: var(--piko-size, 80px);
+  aspect-ratio: 1;
+  place-items: center;
+  vertical-align: middle;
+}
+.piko-avatar > img, .piko-avatar > picture {
+  display: block;
+  grid-area: 1 / 1;
+  min-width: 0;
+  width: 100%;
+  image-rendering: pixelated;
+}
+.piko-avatar > img:first-child {
+  width: 70%;
+  border-radius: 50%;
+}
+.piko-avatar > picture img {
+  display: block;
+  width: 100%;
+}
+.piko-icon {
+  width: var(--piko-icon-size, 20px);
+  height: auto;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}

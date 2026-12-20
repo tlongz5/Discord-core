@@ -38,3 +38,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Piko Space local assets & build outputs ###
+/AI_SPEC.md
+Piko-300.zip
+prompts_4_ai_copy_paste.md
+docs/report/
+frontend/node_modules/
+frontend/dist/
+frontend/release/

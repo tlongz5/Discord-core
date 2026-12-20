@@ -20,7 +20,10 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @Configuration
 @EnableWebSecurity
@@ -46,13 +49,22 @@ public class SecurityConfig {
     public UrlBasedCorsConfigurationSource corsConfigurationSource(
             @Value("${app.frontend-origins:}") List<String> origins) {
         var source = new UrlBasedCorsConfigurationSource();
-        if (!origins.isEmpty()) {
-            var cors = new CorsConfiguration();
-            cors.setAllowedOrigins(origins);
-            cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
-            cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-            source.registerCorsConfiguration("/api/**", cors);
+        Set<String> patterns = new LinkedHashSet<>();
+        for (String origin : origins) {
+            if (origin != null && !origin.isBlank()) {
+                patterns.add(origin.strip());
+            }
         }
+        patterns.add("file://*");
+        patterns.add("app://*");
+        patterns.add("http://localhost:*");
+        patterns.add("http://127.0.0.1:*");
+
+        var cors = new CorsConfiguration();
+        cors.setAllowedOriginPatterns(new ArrayList<>(patterns));
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        source.registerCorsConfiguration("/api/**", cors);
         return source;
     }
 

@@ -38,7 +38,7 @@ public class MessageSocketHandler extends TextWebSocketHandler {
     }
 
     private record Command(String type, String token, Long channelId, Long messageId,
-                           String content, Long before, Integer limit) {
+                           String content, String attachmentUrl, Long before, Integer limit) {
         long requiredMessageId() {
             if (messageId == null || messageId <= 0) {
                 throw new IllegalArgumentException();
@@ -115,9 +115,9 @@ public class MessageSocketHandler extends TextWebSocketHandler {
                     command.limit() == null ? 50 : command.limit()));
             case "GET" -> sessions.reply(client, "MESSAGE", messages.get(user, channel, command.requiredMessageId()));
             case "SEND" -> sessions.broadcast(channel, "MESSAGE_CREATED",
-                    messages.send(user, channel, new MessageRequest(command.content())));
+                    messages.send(user, channel, new MessageRequest(command.content(), command.attachmentUrl())));
             case "EDIT" -> sessions.broadcast(channel, "MESSAGE_UPDATED",
-                    messages.edit(user, channel, command.requiredMessageId(), new MessageRequest(command.content())));
+                    messages.edit(user, channel, command.requiredMessageId(), new MessageRequest(command.content(), null)));
             case "DELETE" -> {
                 long id = command.requiredMessageId();
                 messages.delete(user, channel, id);

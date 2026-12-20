@@ -1,0 +1,59 @@
+name: Build Piko Space Desktop (Windows, Linux, macOS)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: piko-space-windows
+            cmd: npm run dist:win
+          - os: ubuntu-latest
+            artifact: piko-space-linux
+            cmd: npm run dist:linux
+          - os: macos-latest
+            artifact: piko-space-macos
+            cmd: npm run dist:mac
+
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Electron installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: ${{ matrix.cmd }}
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            frontend/release/*.exe
+            frontend/release/*.AppImage
+            frontend/release/*.deb
+            frontend/release/*.dmg
+            frontend/release/*.zip
+          if-no-files-found: warn
