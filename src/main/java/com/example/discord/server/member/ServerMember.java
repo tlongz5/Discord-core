@@ -74,6 +74,10 @@ public class ServerMember {
         return nickname;
     }
 
+    public void changeNickname(String nickname) {
+        this.nickname = nickname == null || nickname.isBlank() ? null : nickname.strip();
+    }
+
     public Set<Long> getRoleIds() {
         return Set.copyOf(roleIds);
     }
