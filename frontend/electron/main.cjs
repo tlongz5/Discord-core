@@ -46,7 +46,7 @@ function createWindow() {
     minHeight: 620,
     title: "Piko Space",
     backgroundColor: "#0F1021",
-    icon: path.join(__dirname, "..", "dist", "piko", "Piko.png"),
+    icon: path.join(__dirname, "icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),

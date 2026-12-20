@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Piko Space — Ứng dụng Cộng đồng Thời gian thực Đa nền tảng",
   "main": "electron/main.cjs",
-  "author": "Piko Space Team",
+  "author": "Piko Space Team <pikospace@example.com>",
+  "homepage": "https://github.com/tlongz5/Discord-core",
   "license": "MIT",
   "private": true,
   "scripts": {
@@ -46,7 +47,7 @@
       "electron/**/*"
     ],
     "win": {
-      "icon": "public/piko/Piko.png",
+      "icon": "electron/icon.png",
       "target": [
         { "target": "nsis", "arch": ["x64"] }
       ]
@@ -56,12 +57,13 @@
       "allowToChangeInstallationDirectory": true
     },
     "linux": {
-      "icon": "public/piko/Piko.png",
+      "icon": "electron/icon.png",
       "category": "Network",
+      "maintainer": "Piko Space Team <pikospace@example.com>",
       "target": ["AppImage", "deb"]
     },
     "mac": {
-      "icon": "public/piko/Piko.png",
+      "icon": "electron/icon.png",
       "category": "public.app-category.social-networking",
       "identity": null,
       "target": ["dmg", "zip"]
