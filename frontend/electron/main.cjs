@@ -1,4 +1,4 @@
-const { app, BrowserWindow, protocol, net, session, shell } = require("electron");
+const { app, BrowserWindow, desktopCapturer, protocol, net, session, shell } = require("electron");
 const path = require("path");
 const { pathToFileURL } = require("url");
 const fs = require("fs");
@@ -76,6 +76,20 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
     const allowed = new Set(["media", "mediaKeySystem", "display-capture", "clipboard-read", "notifications"]);
     callback(allowed.has(permission));
+  });
+
+  // Enable navigator.mediaDevices.getDisplayMedia() on Windows, Linux, and macOS in Electron
+  session.defaultSession.setDisplayMediaRequestHandler(async (_request, callback) => {
+    try {
+      const sources = await desktopCapturer.getSources({ types: ["screen", "window"] });
+      if (sources.length > 0) {
+        callback({ video: sources[0] });
+      } else {
+        callback({});
+      }
+    } catch {
+      callback({});
+    }
   });
 
   createWindow();

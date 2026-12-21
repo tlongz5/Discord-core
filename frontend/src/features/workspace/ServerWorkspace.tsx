@@ -179,6 +179,7 @@ export const ServerWorkspace: React.FC<ServerWorkspaceProps> = ({
         <VoiceStage
           channel={activeChannel}
           currentUser={currentUser}
+          members={members}
           token={token}
           apiMode={apiMode}
           api={api}
