@@ -7,21 +7,7 @@ import {
   RoleResponse,
   ServerResponse,
 } from "../../shared/contracts";
-
-const PERMISSION_META: Array<{ key: keyof typeof Permissions; label: string; desc: string }> = [
-  { key: "VIEW_CHANNEL", label: "Xem kênh", desc: "Cho phép nhìn thấy và đọc nội dung kênh." },
-  { key: "SEND_MESSAGES", label: "Gửi tin nhắn", desc: "Gửi và sửa tin nhắn của chính mình." },
-  { key: "ATTACH_FILES", label: "Đính kèm ảnh", desc: "Gửi hình ảnh qua Cloudinary trong tin nhắn." },
-  { key: "MANAGE_MESSAGES", label: "Quản lý tin nhắn", desc: "Xóa tin nhắn của người khác trong kênh." },
-  { key: "CREATE_INSTANT_INVITE", label: "Tạo lời mời", desc: "Tạo mã mời thành viên mới vào Không gian." },
-  { key: "KICK_MEMBERS", label: "Đuổi thành viên (Kick)", desc: "Đuổi người có thứ bậc role thấp hơn." },
-  { key: "BAN_MEMBERS", label: "Chặn vĩnh viễn (Ban)", desc: "Chặn, gỡ chặn và xem danh sách bị chặn." },
-  { key: "MANAGE_CHANNELS", label: "Quản lý kênh", desc: "Tạo, đổi tên và xóa danh mục / kênh." },
-  { key: "MANAGE_ROLES", label: "Quản lý vai trò", desc: "Tạo/sửa vai trò và gán role cho thành viên." },
-  { key: "CONNECT", label: "Kết nối phòng thoại", desc: "Vào các kênh VOICE và STAGE." },
-  { key: "SPEAK", label: "Phát biểu / Micro", desc: "Bật micro, camera và chia sẻ màn hình." },
-  { key: "ADMINISTRATOR", label: "Quản trị tối cao (Admin)", desc: "Toàn quyền và bỏ qua mọi ghi đè cấp kênh." },
-];
+import { useI18n } from "../../shared/i18n";
 
 interface RolesManagerTabProps {
   server: ServerResponse;
@@ -38,6 +24,7 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
   api,
   onRefreshRoles,
 }) => {
+  const { tx } = useI18n();
   const [selectedId, setSelectedId] = useState<number | "new">(roles[0]?.roleId ?? "new");
   const [name, setName] = useState("");
   const [color, setColor] = useState("#2DD4BF");
@@ -46,11 +33,26 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
+  const permissionMeta: Array<{ key: keyof typeof Permissions; label: string; desc: string }> = [
+    { key: "VIEW_CHANNEL", label: tx("View Rooms", "Xem kênh"), desc: tx("See and read room content.", "Cho phép nhìn thấy và đọc nội dung kênh.") },
+    { key: "SEND_MESSAGES", label: tx("Send Messages", "Gửi tin nhắn"), desc: tx("Send and edit own messages.", "Gửi và sửa tin nhắn của chính mình.") },
+    { key: "ATTACH_FILES", label: tx("Attach Images", "Đính kèm ảnh"), desc: tx("Upload images via Cloudinary.", "Gửi hình ảnh qua Cloudinary trong tin nhắn.") },
+    { key: "MANAGE_MESSAGES", label: tx("Manage Messages", "Quản lý tin nhắn"), desc: tx("Delete messages from other members.", "Xóa tin nhắn của người khác trong kênh.") },
+    { key: "CREATE_INSTANT_INVITE", label: tx("Create Invites", "Tạo lời mời"), desc: tx("Generate 7-day invite codes.", "Tạo mã mời thành viên mới vào Không gian.") },
+    { key: "KICK_MEMBERS", label: tx("Kick Members", "Đuổi thành viên (Kick)"), desc: tx("Remove lower-ranked members.", "Đuổi người có thứ bậc role thấp hơn.") },
+    { key: "BAN_MEMBERS", label: tx("Ban Members", "Chặn vĩnh viễn (Ban)"), desc: tx("Ban, unban, and view ban list.", "Chặn, gỡ chặn và xem danh sách bị chặn.") },
+    { key: "MANAGE_CHANNELS", label: tx("Manage Rooms", "Quản lý kênh"), desc: tx("Create, rename, and delete rooms.", "Tạo, đổi tên và xóa danh mục / kênh.") },
+    { key: "MANAGE_ROLES", label: tx("Manage Roles", "Quản lý vai trò"), desc: tx("Create/edit roles and assign to members.", "Tạo/sửa vai trò và gán role cho thành viên.") },
+    { key: "CONNECT", label: tx("Connect Audio", "Kết nối phòng thoại"), desc: tx("Join VOICE and STAGE lounges.", "Vào các kênh VOICE và STAGE.") },
+    { key: "SPEAK", label: tx("Speak / Stream", "Phát biểu / Micro"), desc: tx("Use mic, camera, and screen share.", "Bật micro, camera và chia sẻ màn hình.") },
+    { key: "ADMINISTRATOR", label: tx("Administrator", "Quản trị tối cao (Admin)"), desc: tx("Full access; bypasses channel overwrites.", "Toàn quyền và bỏ qua mọi ghi đè cấp kênh.") },
+  ];
+
   const selectedRole = selectedId === "new" ? null : roles.find((r) => r.roleId === selectedId) || null;
 
   useEffect(() => {
     if (selectedId === "new") {
-      setName("Vai trò mới");
+      setName(tx("New Role", "Vai trò mới"));
       setColor("#2DD4BF");
       setPosition(Math.max(1, ...roles.map((r) => r.position + 1)));
       setPerms(1559);
@@ -81,14 +83,23 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
         const created = await api.createRole(token, server.id, payload);
         await onRefreshRoles();
         setSelectedId(created.roleId);
-        setMsg({ type: "ok", text: `Đã tạo vai trò "${created.name}"` });
+        setMsg({
+          type: "ok",
+          text: tx(`Created role "${created.name}"`, `Đã tạo vai trò "${created.name}"`),
+        });
       } else {
         await api.updateRole(token, server.id, selectedId, payload);
         await onRefreshRoles();
-        setMsg({ type: "ok", text: "Đã lưu thay đổi vai trò!" });
+        setMsg({
+          type: "ok",
+          text: tx("Role changes saved!", "Đã lưu thay đổi vai trò!"),
+        });
       }
     } catch (err) {
-      setMsg({ type: "err", text: err instanceof Error ? err.message : "Không thể lưu vai trò" });
+      setMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : tx("Could not save role", "Không thể lưu vai trò"),
+      });
     } finally {
       setSaving(false);
     }
@@ -102,9 +113,12 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
       await api.deleteRole(token, server.id, selectedRole.roleId);
       await onRefreshRoles();
       setSelectedId("new");
-      setMsg({ type: "ok", text: "Đã xóa vai trò" });
+      setMsg({ type: "ok", text: tx("Role deleted", "Đã xóa vai trò") });
     } catch (err) {
-      setMsg({ type: "err", text: err instanceof Error ? err.message : "Không thể xóa vai trò" });
+      setMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : tx("Could not delete role", "Không thể xóa vai trò"),
+      });
     } finally {
       setSaving(false);
     }
@@ -112,7 +126,6 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
 
   return (
     <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 md:grid-cols-12">
-      {/* Role list */}
       <div className="flex flex-col gap-2 md:col-span-4">
         <button
           type="button"
@@ -123,7 +136,7 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
               : "piko-pill text-mint-400 hover:border-mint-400/50"
           }`}
         >
-          + Tạo vai trò mới
+          {tx("+ Create New Role", "+ Tạo vai trò mới")}
         </button>
         <div className="piko-scroll flex-1 space-y-1.5 overflow-y-auto">
           {roles.map((r) => (
@@ -150,7 +163,6 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
         </div>
       </div>
 
-      {/* Role editor */}
       <div className="piko-scroll space-y-4 overflow-y-auto pr-1 md:col-span-8">
         {msg && (
           <div
@@ -166,7 +178,9 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
           <div className="sm:col-span-6">
-            <label className="mb-1 block text-[11px] font-semibold text-ink-soft">Tên vai trò</label>
+            <label className="mb-1 block text-[11px] font-semibold text-ink-soft">
+              {tx("Role Name", "Tên vai trò")}
+            </label>
             <input
               type="text"
               value={name}
@@ -175,7 +189,9 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
             />
           </div>
           <div className="sm:col-span-3">
-            <label className="mb-1 block text-[11px] font-semibold text-ink-soft">Màu huy hiệu</label>
+            <label className="mb-1 block text-[11px] font-semibold text-ink-soft">
+              {tx("Badge Color", "Màu huy hiệu")}
+            </label>
             <div className="piko-pill flex items-center gap-2 rounded-xl px-2 py-1.5">
               <input
                 type="color"
@@ -187,7 +203,9 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
             </div>
           </div>
           <div className="sm:col-span-3">
-            <label className="mb-1 block text-[11px] font-semibold text-ink-soft">Thứ bậc (position)</label>
+            <label className="mb-1 block text-[11px] font-semibold text-ink-soft">
+              {tx("Rank (position)", "Thứ bậc (position)")}
+            </label>
             <input
               type="number"
               min={selectedRole?.position === 0 ? 0 : 1}
@@ -201,11 +219,10 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
 
         <div>
           <div className="mb-2 flex items-center justify-between text-xs font-semibold text-ink-soft">
-            <span>12 Công tắc quyền Bitmask</span>
-            <span className="font-mono text-[11px] text-mint-400">bitmask = {perms}</span>
+            <span>{tx("Permissions", "Quyền hạn")}</span>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {PERMISSION_META.map((item) => {
+            {permissionMeta.map((item) => {
               const bit = Permissions[item.key];
               const enabled = (perms & bit) === bit;
               return (
@@ -225,7 +242,7 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
                   </div>
                   <span
                     className={`mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${
-                      enabled ? "bg-mint-400 justify-end" : "bg-white/15 justify-start"
+                      enabled ? "justify-end bg-mint-400" : "justify-start bg-white/15"
                     }`}
                   >
                     <span className="h-4 w-4 rounded-full bg-white shadow" />
@@ -244,11 +261,13 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
               onClick={handleDelete}
               className="rounded-xl border border-coral-500/40 bg-coral-500/15 px-3.5 py-2 text-xs font-semibold text-coral-400 hover:bg-coral-500/25"
             >
-              Xóa vai trò
+              {tx("Delete Role", "Xóa vai trò")}
             </button>
           ) : (
             <span className="text-[11px] text-ink-muted">
-              {selectedRole?.position === 0 ? "Vai trò mặc định không thể xóa" : ""}
+              {selectedRole?.position === 0
+                ? tx("Default role cannot be deleted", "Vai trò mặc định không thể xóa")
+                : ""}
             </span>
           )}
           <button
@@ -257,7 +276,11 @@ export const RolesManagerTab: React.FC<RolesManagerTabProps> = ({
             onClick={handleSave}
             className="rounded-xl bg-coral-500 px-5 py-2 text-xs font-bold text-white shadow-glow-coral hover:brightness-110 disabled:opacity-50"
           >
-            {saving ? "Đang lưu..." : selectedId === "new" ? "Tạo vai trò" : "Lưu vai trò"}
+            {saving
+              ? tx("Saving...", "Đang lưu...")
+              : selectedId === "new"
+              ? tx("Create Role", "Tạo vai trò")
+              : tx("Save Role", "Lưu vai trò")}
           </button>
         </div>
       </div>

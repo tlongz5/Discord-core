@@ -113,8 +113,8 @@ public class MessageService {
 
     private Chat requireTextChannel(String username, Channel channel) {
         Access actor = access.requireView(username, channel);
-        if (channel.getType() != ChannelType.TEXT) {
-            throw new ResponseStatusException(BAD_REQUEST, "Messages require a text channel");
+        if (channel.getType() != ChannelType.TEXT && channel.getType() != ChannelType.FORUM) {
+            throw new ResponseStatusException(BAD_REQUEST, "Messages require a text or forum channel");
         }
         return new Chat(channel, actor);
     }

@@ -14,9 +14,11 @@ import { ChannelSidebar } from "../channels/ChannelSidebar";
 import { ChannelModal } from "../channels/ChannelModal";
 import { ChannelPermissionsModal } from "../channels/ChannelPermissionsModal";
 import { ChatStage } from "../chat/ChatStage";
+import { ForumStage } from "../forum/ForumStage";
 import { VoiceStage } from "../voice/VoiceStage";
 import { MembersDrawer } from "../members/MembersDrawer";
 import { MemberProfilePopover } from "../members/MemberProfilePopover";
+import { useI18n } from "../../shared/i18n";
 
 export const ServerWorkspace: React.FC<ServerWorkspaceProps> = ({
   currentUser,
@@ -26,19 +28,22 @@ export const ServerWorkspace: React.FC<ServerWorkspaceProps> = ({
   token,
   apiBaseUrl,
   wsUrl,
-  apiMode,
   onRefreshMembers,
   onRefreshRoles,
+  onOpenServerSettings,
   onOpenInviteModal,
   onOpenNicknameModal,
   onLeaveServer,
 }) => {
-  const api = useMemo(() => createApiClient({ mode: apiMode, baseUrl: apiBaseUrl }), [apiMode, apiBaseUrl]);
+  const { tx } = useI18n();
+  const api = useMemo(() => createApiClient(apiBaseUrl), [apiBaseUrl]);
 
   const [channels, setChannels] = useState<ChannelResponse[]>([]);
   const [activeChannelId, setActiveChannelId] = useState<number | null>(null);
   const [activeVoiceChannel, setActiveVoiceChannel] = useState<ChannelResponse | null>(null);
-  const [showMembers, setShowMembers] = useState(true);
+  const [showMembers, setShowMembers] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1280 : true
+  );
   const [inspectedUserId, setInspectedUserId] = useState<number | null>(null);
   const inspectedMember = useMemo(
     () => (inspectedUserId === null ? null : members.find((m) => m.userId === inspectedUserId) ?? null),
@@ -141,13 +146,14 @@ export const ServerWorkspace: React.FC<ServerWorkspaceProps> = ({
   const categories = useMemo(() => channels.filter((c) => c.type === "CATEGORY"), [channels]);
 
   return (
-    <div className="flex h-full w-full gap-3 overflow-hidden p-3">
+    <div className="relative flex h-full w-full gap-3 overflow-hidden p-3">
       {/* Left Floating Bento Panel: Categories & Channels */}
       <ChannelSidebar
         server={server}
         channels={channels}
         activeChannelId={activeChannelId}
         activeVoiceChannel={activeVoiceChannel}
+        memberCount={members.length}
         canManageChannels={canManageChannels}
         canManagePermissions={canManagePermissions}
         isOwner={isOwner}
@@ -166,6 +172,7 @@ export const ServerWorkspace: React.FC<ServerWorkspaceProps> = ({
         onOpenChannelPerms={(ch) => setPermModalChannel(ch)}
         onOpenInvite={onOpenInviteModal}
         onOpenNickname={onOpenNicknameModal}
+        onOpenSettings={onOpenServerSettings}
         onLeaveServer={onLeaveServer}
         onHangupVoice={() => {
           setActiveVoiceChannel(null);
@@ -174,14 +181,13 @@ export const ServerWorkspace: React.FC<ServerWorkspaceProps> = ({
         }}
       />
 
-      {/* Center Floating Bento Stage: Chat Bubbles OR Voice/Video Lounge */}
+      {/* Center Floating Bento Stage: Voice Lounge, Forum Board, OR Chat Bubbles */}
       {activeChannel && (activeChannel.type === "VOICE" || activeChannel.type === "STAGE") ? (
         <VoiceStage
           channel={activeChannel}
           currentUser={currentUser}
           members={members}
           token={token}
-          apiMode={apiMode}
           api={api}
           canSpeakFallback={hasPerm(effectivePerms, Permissions.SPEAK)}
           onHangup={() => {
@@ -192,13 +198,26 @@ export const ServerWorkspace: React.FC<ServerWorkspaceProps> = ({
           showMembers={showMembers}
           onToggleMembers={() => setShowMembers((v) => !v)}
         />
+      ) : activeChannel && activeChannel.type === "FORUM" ? (
+        <ForumStage
+          channel={activeChannel}
+          currentUser={currentUser}
+          token={token}
+          wsUrl={wsUrl}
+          api={api}
+          canSend={hasPerm(effectivePerms, Permissions.SEND_MESSAGES)}
+          canAttach={hasPerm(effectivePerms, Permissions.ATTACH_FILES)}
+          canManageMessages={hasPerm(effectivePerms, Permissions.MANAGE_MESSAGES)}
+          showMembers={showMembers}
+          onToggleMembers={() => setShowMembers((v) => !v)}
+          onInspectUser={(uid) => setInspectedUserId(uid)}
+        />
       ) : activeChannel ? (
         <ChatStage
           channel={activeChannel}
           currentUser={currentUser}
           token={token}
           wsUrl={wsUrl}
-          apiMode={apiMode}
           api={api}
           canSend={hasPerm(effectivePerms, Permissions.SEND_MESSAGES)}
           canAttach={hasPerm(effectivePerms, Permissions.ATTACH_FILES)}
@@ -209,20 +228,36 @@ export const ServerWorkspace: React.FC<ServerWorkspaceProps> = ({
         />
       ) : (
         <div className="bento-card flex flex-1 items-center justify-center p-6 text-sm text-ink-muted">
-          Hãy chọn một kênh bên trái để bắt đầu.
+          {tx("Select a room on the left to start.", "Hãy chọn một kênh bên trái để bắt đầu.")}
         </div>
       )}
 
-      {/* Right Floating Bento Drawer: Community Members */}
+      {/* Right Floating Bento Drawer: Community Members (docked on xl+, floating sheet on smaller screens) */}
       {showMembers && (
-        <div className="hidden lg:flex">
-          <MembersDrawer
-            server={server}
-            roles={roles}
-            members={members}
-            onSelectMember={(m) => setInspectedUserId(m.userId)}
-          />
-        </div>
+        <>
+          <div className="hidden xl:flex">
+            <MembersDrawer
+              server={server}
+              roles={roles}
+              members={members}
+              onSelectMember={(m) => setInspectedUserId(m.userId)}
+            />
+          </div>
+          <div
+            className="fixed inset-0 z-30 flex justify-end bg-black/45 p-3 pt-[82px] backdrop-blur-xs xl:hidden"
+            onClick={() => setShowMembers(false)}
+          >
+            <div className="animate-pop-in flex h-full" onClick={(e) => e.stopPropagation()}>
+              <MembersDrawer
+                server={server}
+                roles={roles}
+                members={members}
+                onSelectMember={(m) => setInspectedUserId(m.userId)}
+                onClose={() => setShowMembers(false)}
+              />
+            </div>
+          </div>
+        </>
       )}
 
       {/* Modals & Popovers */}

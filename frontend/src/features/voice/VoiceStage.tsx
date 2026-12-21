@@ -11,6 +11,7 @@ import {
 } from "livekit-client";
 import { PikoApiClient } from "../../core/apiClient";
 import { ChannelResponse, ServerMemberResponse, UserResponse } from "../../shared/contracts";
+import { useI18n } from "../../shared/i18n";
 import { PikoAvatar } from "../../components/piko/PikoAvatar";
 import { PikoIcon } from "../../components/piko/PikoIcon";
 
@@ -19,7 +20,6 @@ interface VoiceStageProps {
   currentUser: UserResponse;
   members: ServerMemberResponse[];
   token: string;
-  apiMode: "mock" | "real";
   api: PikoApiClient;
   canSpeakFallback: boolean;
   onHangup: () => void;
@@ -37,12 +37,6 @@ interface RemotePeerView {
   screenTrack: RemoteVideoTrack | null;
   audioTrack: RemoteAudioTrack | null;
 }
-
-const SIM_PEERS = [
-  { id: "sim-1", name: "Minh Backend", avatar: "piko:byte", fx: "piko:nova" },
-  { id: "sim-2", name: "An UI/Bento", avatar: "piko:dau", fx: "piko:sakura" },
-  { id: "sim-3", name: "DJ Khánh", avatar: "piko:dj", fx: "piko:equalizer" },
-];
 
 const TrackVideo: React.FC<{
   track: RemoteVideoTrack | LocalTrack;
@@ -120,22 +114,21 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
   currentUser,
   members,
   token,
-  apiMode,
   api,
   canSpeakFallback,
   onHangup,
   showMembers,
   onToggleMembers,
 }) => {
-  const [modeLabel, setModeLabel] = useState("Đang kết nối...");
+  const { tx } = useI18n();
   const [liveConnected, setLiveConnected] = useState(false);
+  const [connecting, setConnecting] = useState(true);
   const [canSpeak, setCanSpeak] = useState(canSpeakFallback);
   const [micOn, setMicOn] = useState(false);
   const [deafened, setDeafened] = useState(false);
   const [camOn, setCamOn] = useState(false);
   const [screenOn, setScreenOn] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [activeSimPeerId, setActiveSimPeerId] = useState<string>("sim-1");
   const [notice, setNotice] = useState<string | null>(null);
   const [remotePeers, setRemotePeers] = useState<RemotePeerView[]>([]);
   const [localCamTrack, setLocalCamTrack] = useState<LocalTrack | null>(null);
@@ -220,7 +213,7 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
   useEffect(() => {
     let cancelled = false;
     setNotice(null);
-    setModeLabel("Đang kết nối...");
+    setConnecting(true);
 
     const syncLocalTracks = (room: Room) => {
       const lp = room.localParticipant;
@@ -241,93 +234,78 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
         if (cancelled) return;
         setCanSpeak(vt.canSpeak);
 
-        if (apiMode === "real") {
-          try {
-            const room = new Room({
-              adaptiveStream: true,
-              dynacast: true,
-            });
-            roomRef.current = room;
+        const room = new Room({
+          adaptiveStream: true,
+          dynacast: true,
+        });
+        roomRef.current = room;
 
-            const refreshPeers = () => {
-              if (cancelled) return;
-              setRemotePeers(snapshotRemotePeers(room, activeSpeakersRef.current));
-            };
+        const refreshPeers = () => {
+          if (cancelled) return;
+          setRemotePeers(snapshotRemotePeers(room, activeSpeakersRef.current));
+        };
 
-            room.on(RoomEvent.ParticipantConnected, refreshPeers);
-            room.on(RoomEvent.ParticipantDisconnected, refreshPeers);
-            room.on(RoomEvent.TrackSubscribed, refreshPeers);
-            room.on(RoomEvent.TrackUnsubscribed, refreshPeers);
-            room.on(RoomEvent.TrackMuted, () => {
-              refreshPeers();
-              syncLocalTracks(room);
-            });
-            room.on(RoomEvent.TrackUnmuted, () => {
-              refreshPeers();
-              syncLocalTracks(room);
-            });
-            room.on(RoomEvent.LocalTrackPublished, () => syncLocalTracks(room));
-            room.on(RoomEvent.LocalTrackUnpublished, () => syncLocalTracks(room));
-            room.on(RoomEvent.ActiveSpeakersChanged, (speakers: Participant[]) => {
-              if (cancelled) return;
-              const ids = new Set(speakers.map((s) => s.identity));
-              activeSpeakersRef.current = ids;
-              setIsSpeaking(ids.has(room.localParticipant.identity));
-              setRemotePeers(snapshotRemotePeers(room, ids));
-            });
-            room.on(RoomEvent.Disconnected, () => {
-              if (cancelled) return;
-              setLiveConnected(false);
-              setRemotePeers([]);
-            });
+        room.on(RoomEvent.ParticipantConnected, refreshPeers);
+        room.on(RoomEvent.ParticipantDisconnected, refreshPeers);
+        room.on(RoomEvent.TrackSubscribed, refreshPeers);
+        room.on(RoomEvent.TrackUnsubscribed, refreshPeers);
+        room.on(RoomEvent.TrackMuted, () => {
+          refreshPeers();
+          syncLocalTracks(room);
+        });
+        room.on(RoomEvent.TrackUnmuted, () => {
+          refreshPeers();
+          syncLocalTracks(room);
+        });
+        room.on(RoomEvent.LocalTrackPublished, () => syncLocalTracks(room));
+        room.on(RoomEvent.LocalTrackUnpublished, () => syncLocalTracks(room));
+        room.on(RoomEvent.ActiveSpeakersChanged, (speakers: Participant[]) => {
+          if (cancelled) return;
+          const ids = new Set(speakers.map((s) => s.identity));
+          activeSpeakersRef.current = ids;
+          setIsSpeaking(ids.has(room.localParticipant.identity));
+          setRemotePeers(snapshotRemotePeers(room, ids));
+        });
+        room.on(RoomEvent.Disconnected, () => {
+          if (cancelled) return;
+          setLiveConnected(false);
+          setRemotePeers([]);
+        });
 
-            await room.connect(vt.serverUrl, vt.token);
-            if (cancelled) {
-              room.disconnect();
-              return;
-            }
-            setLiveConnected(true);
-            setModeLabel(`LiveKit WebRTC • ${vt.roomName}`);
-            refreshPeers();
-            syncLocalTracks(room);
-            return;
-          } catch (err) {
-            roomRef.current?.disconnect();
-            roomRef.current = null;
-            setNotice(
-              `Không kết nối được LiveKit (${err instanceof Error ? err.message : "lỗi mạng"}) — chuyển sang chế độ mô phỏng.`
-            );
-          }
+        await room.connect(vt.serverUrl, vt.token);
+        if (cancelled) {
+          room.disconnect();
+          return;
         }
-        setLiveConnected(false);
-        setModeLabel(`Phòng Sóng Âm Mô Phỏng • channel-${channel.id}`);
+        setLiveConnected(true);
+        setConnecting(false);
+        refreshPeers();
+        syncLocalTracks(room);
       } catch (err) {
         if (cancelled) return;
+        roomRef.current?.disconnect();
+        roomRef.current = null;
         setLiveConnected(false);
-        setNotice(err instanceof Error ? err.message : "Không thể lấy Voice Token");
-        setModeLabel("Chế độ Mô Phỏng");
+        setConnecting(false);
+        setNotice(
+          err instanceof Error
+            ? err.message
+            : tx("Voice server is currently unavailable.", "Máy chủ thoại hiện chưa sẵn sàng.")
+        );
       }
     };
 
     join();
 
-    const peerTimer = setInterval(() => {
-      setActiveSimPeerId((prev) => {
-        const idx = SIM_PEERS.findIndex((p) => p.id === prev);
-        return SIM_PEERS[(idx + 1) % SIM_PEERS.length].id;
-      });
-    }, 2800);
-
     return () => {
       cancelled = true;
-      clearInterval(peerTimer);
       stopLocalMedia();
     };
-  }, [channel.id, apiMode, token, api, stopLocalMedia]);
+  }, [channel.id, token, api, stopLocalMedia, tx]);
 
   const toggleMic = async () => {
     if (!canSpeak) {
-      setNotice("Bạn không có quyền SPEAK trong phòng này.");
+      setNotice(tx("You don't have permission to speak in this room.", "Bạn không có quyền nói trong phòng này."));
       return;
     }
     const room = roomRef.current;
@@ -339,12 +317,11 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
         setNotice(null);
         if (!next) setIsSpeaking(false);
       } catch {
-        setNotice("Không truy cập được Micro (hãy cấp quyền Micro cho ứng dụng).");
+        setNotice(tx("Cannot access microphone.", "Không truy cập được Micro."));
       }
       return;
     }
 
-    // Fallback / Mock mode with real local mic volume halo
     if (micOn) {
       stopMeter();
       micStreamRef.current?.getTracks().forEach((t) => t.stop());
@@ -360,9 +337,21 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
       setNotice(null);
       startVolumeMeter(stream);
     } catch {
-      setNotice("Không truy cập được Micro (hãy cấp quyền Micro trên trình duyệt/Electron).");
+      setNotice(tx("Cannot access microphone.", "Không truy cập được Micro."));
     }
   };
+
+  useEffect(() => {
+    if (camOn && !localCamTrack && fallbackVideoRef.current && camStreamRef.current) {
+      fallbackVideoRef.current.srcObject = camStreamRef.current;
+    }
+  }, [camOn, localCamTrack]);
+
+  useEffect(() => {
+    if (screenOn && !localScreenTrack && fallbackScreenRef.current && screenStreamRef.current) {
+      fallbackScreenRef.current.srcObject = screenStreamRef.current;
+    }
+  }, [screenOn, localScreenTrack]);
 
   const toggleCam = async () => {
     if (!canSpeak) return;
@@ -376,12 +365,11 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
         setLocalCamTrack(next && camPub?.videoTrack ? camPub.videoTrack : null);
         setNotice(null);
       } catch {
-        setNotice("Không truy cập được Camera.");
+        setNotice(tx("Cannot access camera.", "Không truy cập được Camera."));
       }
       return;
     }
 
-    // Fallback / Mock mode
     if (camOn) {
       camStreamRef.current?.getTracks().forEach((t) => t.stop());
       camStreamRef.current = null;
@@ -393,11 +381,8 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       camStreamRef.current = stream;
       setCamOn(true);
-      setTimeout(() => {
-        if (fallbackVideoRef.current) fallbackVideoRef.current.srcObject = stream;
-      }, 20);
     } catch {
-      setNotice("Không truy cập được Camera.");
+      setNotice(tx("Cannot access camera.", "Không truy cập được Camera."));
     }
   };
 
@@ -413,12 +398,11 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
         setLocalScreenTrack(next && screenPub?.videoTrack ? screenPub.videoTrack : null);
         setNotice(null);
       } catch {
-        setNotice("Đã hủy hoặc không hỗ trợ chia sẻ màn hình.");
+        setNotice(tx("Screen sharing cancelled.", "Đã hủy chia sẻ màn hình."));
       }
       return;
     }
 
-    // Fallback / Mock mode
     if (screenOn) {
       screenStreamRef.current?.getTracks().forEach((t) => t.stop());
       screenStreamRef.current = null;
@@ -431,11 +415,8 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
       screenStreamRef.current = stream;
       setScreenOn(true);
       stream.getVideoTracks()[0].onended = () => setScreenOn(false);
-      setTimeout(() => {
-        if (fallbackScreenRef.current) fallbackScreenRef.current.srcObject = stream;
-      }, 20);
     } catch {
-      setNotice("Đã hủy hoặc không hỗ trợ chia sẻ màn hình.");
+      setNotice(tx("Screen sharing cancelled.", "Đã hủy chia sẻ màn hình."));
     }
   };
 
@@ -443,7 +424,6 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
 
   return (
     <section className="bento-card relative flex h-full min-w-0 flex-1 flex-col overflow-hidden">
-      {/* Hidden audio elements for real LiveKit remote participants */}
       {liveConnected &&
         remotePeers.map(
           (peer) =>
@@ -452,28 +432,31 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
             )
         )}
 
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-mint-400/20">
-            <PikoIcon name={channel.type === "STAGE" ? "live" : "voice"} size={16} />
+      <header className="bento-header flex h-[56px] shrink-0 items-center justify-between px-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-mint-400/25 to-coral-500/20 ring-1 ring-white/15">
+            <PikoIcon name={channel.type === "STAGE" ? "live" : "voice"} size={18} />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-ink">{channel.name}</h3>
-            <p className="text-[10px] font-medium text-mint-400">
-              {modeLabel}
-              {liveConnected ? ` • ${remotePeers.length + 1} người trong phòng` : ""}
+            <h3 className="text-sm font-extrabold tracking-tight text-ink">{channel.name}</h3>
+            <p className="text-[10px] font-semibold text-mint-400">
+              {connecting
+                ? tx("Connecting...", "Đang kết nối...")
+                : liveConnected
+                ? tx(`${remotePeers.length + 1} connected`, `${remotePeers.length + 1} đang kết nối`)
+                : tx("Local device preview", "Thiết bị cục bộ")}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={onToggleMembers}
-          className={`piko-pill flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold ${
-            showMembers ? "border-mint-400/40 text-mint-400" : "text-ink-soft"
+          className={`piko-pill flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold ${
+            showMembers ? "border-mint-400/45 text-mint-400" : "text-ink-soft hover:text-ink"
           }`}
         >
           <PikoIcon name="friends" size={15} />
-          <span className="hidden sm:inline">Thành viên</span>
+          <span className="hidden sm:inline">{tx("Members", "Thành viên")}</span>
         </button>
       </header>
 
@@ -483,9 +466,8 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
         </div>
       )}
 
-      {/* Bento Audio/Video Grid */}
+      {/* Real Participants Grid */}
       <div className="piko-scroll flex-1 overflow-y-auto p-5">
-        {/* Local Screen Share Spotlight */}
         {screenOn && (
           <div className="mb-4 overflow-hidden rounded-2xl border border-mint-400/40 bg-black/60 shadow-glow-mint">
             {localScreenTrack ? (
@@ -494,12 +476,11 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
               <video ref={fallbackScreenRef} autoPlay playsInline muted className="max-h-80 w-full object-contain" />
             )}
             <div className="bg-black/40 px-3 py-1 text-[11px] font-semibold text-mint-400">
-              Bạn đang chia sẻ màn hình
+              {tx("Sharing your screen", "Bạn đang chia sẻ màn hình")}
             </div>
           </div>
         )}
 
-        {/* Remote Screen Share Spotlights (LiveKit) */}
         {liveConnected &&
           remoteScreenPeers.map((peer) => {
             const member = memberByUsername.get(peer.identity);
@@ -512,116 +493,101 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
                   <TrackVideo track={peer.screenTrack} muted className="max-h-96 w-full object-contain" />
                 )}
                 <div className="bg-black/40 px-3 py-1 text-[11px] font-semibold text-amberwarm-400">
-                  {member?.displayName || peer.name} đang chia sẻ màn hình
+                  {member?.displayName || peer.name}
                 </div>
               </div>
             );
           })}
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {/* Self card */}
+        <div
+          className={`grid gap-4 ${
+            remotePeers.length === 0 ? "mx-auto max-w-xl grid-cols-1" : "grid-cols-1 sm:grid-cols-2"
+          }`}
+        >
+          {/* Current User Tile */}
           <div
-            className={`relative flex aspect-video flex-col items-center justify-center overflow-hidden rounded-2xl border bg-gradient-to-br from-coral-500/15 via-twilight-800/70 to-mint-400/10 p-4 transition ${
-              isSpeaking && micOn ? "animate-speaking border-mint-400" : "border-white/10"
+            className={`relative flex aspect-video flex-col items-center justify-center overflow-hidden rounded-3xl border bg-gradient-to-br from-twilight-900/95 via-twilight-800/90 to-twilight-950/95 shadow-md transition ${
+              camOn ? "p-0" : "p-4"
+            } ${
+              isSpeaking && micOn ? "animate-speaking border-mint-400" : "border-white/15"
             }`}
           >
             {camOn ? (
               localCamTrack ? (
-                <TrackVideo track={localCamTrack} muted className="h-full w-full rounded-xl object-cover" />
+                <TrackVideo
+                  track={localCamTrack}
+                  muted
+                  className="absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
+                />
               ) : (
-                <video ref={fallbackVideoRef} autoPlay playsInline muted className="h-full w-full rounded-xl object-cover" />
+                <video
+                  ref={fallbackVideoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
+                />
               )
             ) : (
               <PikoAvatar
                 avatarUrl={currentUser.avatarUrl}
                 decorationUrl={currentUser.avatarDecorationUrl}
                 name={currentUser.username}
-                size={88}
+                size={96}
                 animated={true}
               />
             )}
-            <div className="piko-pill absolute bottom-2.5 left-2.5 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold text-ink">
-              <PikoIcon name={micOn ? "mic" : "mic-off"} size={12} />
-              {currentUser.username} (Bạn)
+            <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-twilight-950/75 px-3 py-1 text-[11px] font-extrabold text-white backdrop-blur-md">
+              <PikoIcon name={micOn ? "mic" : "mic-off"} size={13} />
+              {currentUser.username}
             </div>
             {!canSpeak && (
-              <span className="absolute right-2.5 top-2.5 rounded-full bg-coral-500/25 px-2 py-0.5 text-[10px] font-bold text-coral-400">
-                Chỉ nghe
+              <span className="absolute right-3 top-3 rounded-full bg-coral-500/25 px-2.5 py-0.5 text-[10px] font-extrabold text-coral-300">
+                {tx("Listen Only", "Chỉ nghe")}
               </span>
             )}
           </div>
 
-          {/* Real LiveKit Remote Peers */}
-          {liveConnected ? (
-            remotePeers.length > 0 ? (
-              remotePeers.map((peer) => {
-                const member = memberByUsername.get(peer.identity);
-                const label = member?.displayName || peer.name;
-                const speaking = peer.isSpeaking && !deafened;
-                return (
-                  <div
-                    key={peer.sid}
-                    className={`relative flex aspect-video flex-col items-center justify-center overflow-hidden rounded-2xl border bg-gradient-to-br from-twilight-800/80 to-twilight-900/80 p-4 transition ${
-                      speaking ? "border-mint-400 shadow-glow-mint" : "border-white/10"
-                    }`}
-                  >
-                    {peer.cameraTrack ? (
-                      <TrackVideo track={peer.cameraTrack} muted className="h-full w-full rounded-xl object-cover" />
-                    ) : (
-                      <PikoAvatar
-                        avatarUrl={member?.avatarUrl}
-                        decorationUrl={member?.avatarDecorationUrl}
-                        name={label}
-                        size={84}
-                        animated={speaking}
-                      />
-                    )}
-                    <div className="piko-pill absolute bottom-2.5 left-2.5 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold text-ink">
-                      <PikoIcon name={peer.micOn ? (speaking ? "speaker" : "mic") : "mic-off"} size={12} />
-                      {label}
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-twilight-900/40 p-4 text-center">
-                <PikoIcon name="voice" size={26} />
-                <p className="text-xs font-semibold text-ink">Đã vào phòng LiveKit WebRTC</p>
-                <p className="max-w-xs text-[11px] text-ink-muted">
-                  Chờ thành viên khác bấm vào kênh <strong>{channel.name}</strong> để gọi thoại, bật camera hoặc chia sẻ màn hình cùng nhau.
-                </p>
-              </div>
-            )
-          ) : (
-            /* Simulated Demo Peers (Mock / Offline fallback only) */
-            SIM_PEERS.map((peer) => {
-              const speaking = activeSimPeerId === peer.id && !deafened;
-              return (
-                <div
-                  key={peer.id}
-                  className={`relative flex aspect-video flex-col items-center justify-center overflow-hidden rounded-2xl border bg-gradient-to-br from-twilight-800/80 to-twilight-900/80 p-4 transition ${
-                    speaking ? "border-mint-400 shadow-glow-mint" : "border-white/10"
-                  }`}
-                >
+          {/* Real Remote Participants Only */}
+          {remotePeers.map((peer) => {
+            const member = memberByUsername.get(peer.identity);
+            const label = member?.displayName || peer.name;
+            const speaking = peer.isSpeaking && !deafened;
+            return (
+              <div
+                key={peer.sid}
+                className={`relative flex aspect-video flex-col items-center justify-center overflow-hidden rounded-3xl border bg-gradient-to-br from-twilight-900/95 via-twilight-800/85 to-twilight-950/95 shadow-md transition ${
+                  peer.cameraTrack ? "p-0" : "p-4"
+                } ${
+                  speaking ? "border-mint-400 shadow-glow-mint" : "border-white/15"
+                }`}
+              >
+                {peer.cameraTrack ? (
+                  <TrackVideo
+                    track={peer.cameraTrack}
+                    muted
+                    className="absolute inset-0 h-full w-full object-cover object-center"
+                  />
+                ) : (
                   <PikoAvatar
-                    avatarUrl={peer.avatar}
-                    decorationUrl={peer.fx}
-                    name={peer.name}
-                    size={84}
+                    avatarUrl={member?.avatarUrl}
+                    decorationUrl={member?.avatarDecorationUrl}
+                    name={label}
+                    size={92}
                     animated={speaking}
                   />
-                  <div className="piko-pill absolute bottom-2.5 left-2.5 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold text-ink">
-                    <PikoIcon name={speaking ? "speaker" : "mic-off"} size={12} />
-                    {peer.name}
-                  </div>
+                )}
+                <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-twilight-950/75 px-3 py-1 text-[11px] font-extrabold text-white backdrop-blur-md">
+                  <PikoIcon name={peer.micOn ? (speaking ? "speaker" : "mic") : "mic-off"} size={13} />
+                  {label}
                 </div>
-              );
-            })
-          )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Floating Capsule Control Dock */}
+      {/* Control Dock */}
       <div className="flex shrink-0 justify-center pb-4 pt-2">
         <div className="bento-modal flex items-center gap-2 rounded-full px-4 py-2">
           <button
@@ -631,7 +597,7 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
             className={`rounded-full p-2.5 transition disabled:opacity-40 ${
               micOn ? "bg-mint-400/25 ring-1 ring-mint-400" : "piko-pill hover:bg-white/10"
             }`}
-            title={micOn ? "Tắt Micro" : "Bật Micro"}
+            title={micOn ? tx("Mute", "Tắt mic") : tx("Unmute", "Bật mic")}
           >
             <PikoIcon name={micOn ? "mic" : "mic-off"} size={18} />
           </button>
@@ -641,7 +607,7 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
             className={`rounded-full p-2.5 transition ${
               deafened ? "bg-coral-500/25 ring-1 ring-coral-400" : "piko-pill hover:bg-white/10"
             }`}
-            title={deafened ? "Bật âm thanh" : "Tắt tai nghe"}
+            title={deafened ? tx("Undeafen", "Bật loa") : tx("Deafen", "Tắt loa")}
           >
             <PikoIcon name={deafened ? "speaker-off" : "headset"} size={18} />
           </button>
@@ -652,7 +618,7 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
             className={`rounded-full p-2.5 transition disabled:opacity-40 ${
               camOn ? "bg-mint-400/25 ring-1 ring-mint-400" : "piko-pill hover:bg-white/10"
             }`}
-            title={camOn ? "Tắt Camera" : "Bật Camera"}
+            title={camOn ? tx("Turn off camera", "Tắt camera") : tx("Turn on camera", "Bật camera")}
           >
             <PikoIcon name={camOn ? "camera" : "video-off"} size={18} />
           </button>
@@ -663,7 +629,7 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
             className={`rounded-full p-2.5 transition disabled:opacity-40 ${
               screenOn ? "bg-amberwarm-400/25 ring-1 ring-amberwarm-400" : "piko-pill hover:bg-white/10"
             }`}
-            title="Chia sẻ màn hình"
+            title={tx("Share screen", "Chia sẻ màn hình")}
           >
             <PikoIcon name="share-screen" size={18} />
           </button>
@@ -677,7 +643,7 @@ export const VoiceStage: React.FC<VoiceStageProps> = ({
             className="flex items-center gap-1.5 rounded-full bg-coral-500 px-4 py-2 text-xs font-bold text-white shadow-glow-coral hover:brightness-110"
           >
             <PikoIcon name="hangup" size={16} />
-            Rời phòng
+            {tx("Disconnect", "Rời phòng")}
           </button>
         </div>
       </div>

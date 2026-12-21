@@ -1,13 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { PikoApiClient } from "../../core/apiClient";
 import {
   colorHexToCss,
   getHighestRolePosition,
+  pikoAsset,
   RoleResponse,
   ServerMemberResponse,
   ServerResponse,
   UserResponse,
 } from "../../shared/contracts";
+import { useI18n } from "../../shared/i18n";
 import { PikoAvatar } from "../../components/piko/PikoAvatar";
 import { PikoIcon } from "../../components/piko/PikoIcon";
 
@@ -40,8 +42,23 @@ export const MemberProfilePopover: React.FC<MemberProfilePopoverProps> = ({
   onClose,
   onRefreshMembers,
 }) => {
+  const { tx } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const pressedOutsideRef = useRef(false);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      try {
+        dialog.showModal();
+      } catch {
+        dialog.setAttribute("open", "");
+      }
+    }
+  }, []);
 
   const isTargetOwner = member.userId === server.ownerId;
   const isSelf = member.userId === currentUser.id;
@@ -65,14 +82,21 @@ export const MemberProfilePopover: React.FC<MemberProfilePopoverProps> = ({
       }
       await onRefreshMembers();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không thể cập nhật vai trò");
+      setError(
+        err instanceof Error ? err.message : tx("Could not update roles", "Không thể cập nhật vai trò")
+      );
     } finally {
       setBusy(false);
     }
   };
 
   const handleKick = async () => {
-    if (!window.confirm(`Đuổi "${member.displayName}" khỏi ${server.name}?`)) return;
+    if (
+      !window.confirm(
+        tx(`Kick "${member.displayName}" from ${server.name}?`, `Đuổi "${member.displayName}" khỏi ${server.name}?`)
+      )
+    )
+      return;
     setBusy(true);
     setError(null);
     try {
@@ -80,14 +104,24 @@ export const MemberProfilePopover: React.FC<MemberProfilePopoverProps> = ({
       await onRefreshMembers();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không thể đuổi thành viên");
+      setError(
+        err instanceof Error ? err.message : tx("Could not kick member", "Không thể đuổi thành viên")
+      );
     } finally {
       setBusy(false);
     }
   };
 
   const handleBan = async () => {
-    if (!window.confirm(`Chặn vĩnh viễn "${member.displayName}" khỏi ${server.name}?`)) return;
+    if (
+      !window.confirm(
+        tx(
+          `Permanently ban "${member.displayName}" from ${server.name}?`,
+          `Chặn vĩnh viễn "${member.displayName}" khỏi ${server.name}?`
+        )
+      )
+    )
+      return;
     setBusy(true);
     setError(null);
     try {
@@ -95,7 +129,9 @@ export const MemberProfilePopover: React.FC<MemberProfilePopoverProps> = ({
       await onRefreshMembers();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không thể chặn thành viên");
+      setError(
+        err instanceof Error ? err.message : tx("Could not ban member", "Không thể chặn thành viên")
+      );
     } finally {
       setBusy(false);
     }
@@ -103,75 +139,113 @@ export const MemberProfilePopover: React.FC<MemberProfilePopoverProps> = ({
 
   const memberRoles = roles.filter((r) => member.roleIds.includes(r.roleId));
 
+  const isOutside = (e: React.PointerEvent<HTMLDialogElement>) => {
+    const dialog = dialogRef.current;
+    if (!dialog) return false;
+    const rect = dialog.getBoundingClientRect();
+    return (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    );
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div
-        className="bento-modal animate-pop-in w-full max-w-xs overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Banner */}
-        <div className="relative h-20 bg-gradient-to-br from-coral-500/45 via-twilight-700 to-mint-400/35">
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      {...({ closedby: "any" } as Record<string, string>)}
+      onClose={onClose}
+      onPointerDown={(e) => {
+        pressedOutsideRef.current = isOutside(e);
+      }}
+      onPointerUp={(e) => {
+        if (pressedOutsideRef.current && isOutside(e)) onClose();
+        pressedOutsideRef.current = false;
+      }}
+      className="piko-dialog w-full max-w-sm"
+    >
+      <div className="bento-modal animate-pop-in overflow-hidden">
+        <div
+          className="piko-pixel relative h-24 bg-cover bg-bottom"
+          style={{ backgroundImage: `url(${pikoAsset("twilight.png")})` }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-t from-twilight-950/90 via-twilight-900/35 to-transparent" />
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-3 top-3 rounded-lg bg-black/30 p-1 text-white/80 hover:text-white"
+            aria-label="Close profile card"
+            className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-xl bg-black/45 text-white backdrop-blur-md transition hover:bg-black/65"
           >
             <PikoIcon name="close" size={14} />
           </button>
         </div>
 
         <div className="px-5 pb-5">
-          {/* Animated 32-frame Piko Avatar inside profile popover */}
-          <div className="-mt-12 flex items-end justify-between">
-            <div className="rounded-full bg-twilight-900 p-1 ring-2 ring-coral-400/50">
+          <div className="-mt-14 flex items-end justify-between">
+            <div className="rounded-full bg-twilight-950 p-1.5 shadow-lg ring-2 ring-coral-400/55">
               <PikoAvatar
                 avatarUrl={member.avatarUrl}
                 decorationUrl={member.avatarDecorationUrl}
                 name={member.displayName}
-                size={84}
+                size={92}
                 animated={true}
+                statusDot="online"
               />
             </div>
             {isTargetOwner && (
-              <span className="mb-2 flex items-center gap-1 rounded-full bg-amberwarm-400/20 px-2.5 py-0.5 text-[10px] font-bold text-amberwarm-400">
+              <span className="mb-2 flex items-center gap-1 rounded-full bg-amberwarm-400/20 px-2.5 py-1 text-[10px] font-extrabold text-amberwarm-400 ring-1 ring-amberwarm-400/40">
                 <PikoIcon name="crown" size={12} />
-                Chủ Không gian
+                {tx("Space Owner", "Chủ Không gian")}
               </span>
             )}
           </div>
 
-          <h3 className="mt-2 text-base font-extrabold text-ink">{member.displayName}</h3>
-          <p className="text-xs text-ink-muted">@{member.username}</p>
+          <h1 id={titleId} className="mt-2.5 text-base font-extrabold text-ink">
+            {member.displayName}
+          </h1>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+            <span className="font-mono">@{member.username}</span>
+            {member.avatarDecorationUrl?.startsWith("piko:") && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-mint-400/15 px-2 py-0.5 font-mono text-[10px] font-bold text-mint-400">
+                <PikoIcon name="sparkles" size={11} />
+                {member.avatarDecorationUrl}
+              </span>
+            )}
+          </div>
 
           {error && (
-            <div className="mt-3 rounded-xl border border-coral-500/40 bg-coral-500/15 px-3 py-2 text-[11px] text-coral-400">
-              {error}
+            <div className="mt-3 flex items-center gap-2 rounded-xl border border-coral-500/40 bg-coral-500/15 px-3 py-2 text-[11px] font-semibold text-coral-400">
+              <PikoIcon name="warning" size={14} />
+              <span>{error}</span>
             </div>
           )}
 
-          {/* Role badges */}
           <div className="mt-4">
-            <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-              Vai trò
+            <div className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-ink-muted">
+              {tx("Active Roles", "Vai trò hiện giữ")}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {memberRoles.map((r) => (
                 <span
                   key={r.roleId}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/8 px-2.5 py-0.5 text-[11px] font-semibold text-ink"
+                  className="piko-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-ink"
                 >
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: colorHexToCss(r.colorHex) }} />
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: colorHexToCss(r.colorHex) }}
+                  />
                   {r.name}
                 </span>
               ))}
             </div>
           </div>
 
-          {/* Assign/Revoke Role controls */}
           {canManageRoles && outranks && (
-            <div className="mt-4 border-t border-white/10 pt-3">
-              <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-                Gán / Gỡ vai trò
+            <div className="mt-4 border-t piko-divider pt-3">
+              <div className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-ink-muted">
+                {tx("Assign / Revoke Roles", "Cấp / Thu hồi vai trò")}
               </div>
               <div className="piko-scroll flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
                 {roles
@@ -184,7 +258,7 @@ export const MemberProfilePopover: React.FC<MemberProfilePopoverProps> = ({
                         type="button"
                         disabled={busy}
                         onClick={() => toggleRole(r)}
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
                           has
                             ? "bg-mint-400/20 text-mint-400 ring-1 ring-mint-400/50"
                             : "piko-pill text-ink-muted hover:text-ink"
@@ -199,17 +273,17 @@ export const MemberProfilePopover: React.FC<MemberProfilePopoverProps> = ({
             </div>
           )}
 
-          {/* Kick / Ban actions */}
           {(canKickTarget || canBanTarget) && (
-            <div className="mt-4 flex gap-2 border-t border-white/10 pt-3">
+            <div className="mt-4 flex gap-2 border-t piko-divider pt-3">
               {canKickTarget && (
                 <button
                   type="button"
                   disabled={busy}
                   onClick={handleKick}
-                  className="flex-1 rounded-xl border border-amberwarm-400/40 bg-amberwarm-400/15 py-2 text-xs font-bold text-amberwarm-400 hover:bg-amberwarm-400/25"
+                  className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-amberwarm-400/40 bg-amberwarm-400/15 py-2 text-xs font-extrabold text-amberwarm-400 hover:bg-amberwarm-400/25"
                 >
-                  Đuổi (Kick)
+                  <PikoIcon name="moderate" size={13} />
+                  {tx("Kick", "Đuổi (Kick)")}
                 </button>
               )}
               {canBanTarget && (
@@ -217,16 +291,16 @@ export const MemberProfilePopover: React.FC<MemberProfilePopoverProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={handleBan}
-                  className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-coral-500/40 bg-coral-500/20 py-2 text-xs font-bold text-coral-400 hover:bg-coral-500/30"
+                  className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-coral-500/40 bg-coral-500/20 py-2 text-xs font-extrabold text-coral-400 hover:bg-coral-500/30"
                 >
                   <PikoIcon name="ban" size={13} />
-                  Chặn (Ban)
+                  {tx("Ban", "Chặn (Ban)")}
                 </button>
               )}
             </div>
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };

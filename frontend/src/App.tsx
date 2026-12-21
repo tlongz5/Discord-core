@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ApiMode, createApiClient, deriveWsUrl } from "./core/apiClient";
-import { mockEngine } from "./core/mockEngine";
+import { createApiClient, DEFAULT_API_BASE_URL, deriveWsUrl } from "./core/apiClient";
 import {
   AuthResponse,
   pikoAsset,
@@ -10,8 +9,12 @@ import {
   ServerWorkspaceProps,
   UserResponse,
 } from "./shared/contracts";
+import { useI18n } from "./shared/i18n";
+import { extractInviteCode } from "./shared/inviteQr";
 import { PikoAvatar } from "./components/piko/PikoAvatar";
+import { PikoBrandMark } from "./components/piko/PikoBrandMark";
 import { PikoIcon } from "./components/piko/PikoIcon";
+import { PikoSpaceBadge } from "./components/piko/PikoSpaceBadge";
 import { AuthScreen } from "./features/auth/AuthScreen";
 import { ProfileWardrobeModal } from "./features/profile/ProfileWardrobeModal";
 import { CreateJoinSpaceModal } from "./features/servers/CreateJoinSpaceModal";
@@ -20,55 +23,41 @@ import { NicknameModal } from "./features/servers/NicknameModal";
 import { SpaceSettingsModal } from "./features/servers/SpaceSettingsModal";
 import { ServerWorkspace } from "./features/workspace/ServerWorkspace";
 
-const SESSION_KEY = "piko_space_session_v1";
-const AVATAR_ICON_IDS = new Set(["latte", "matcha", "mun", "dau", "luna", "miso", "astro", "peach", "dj", "byte"]);
-
-function renderSpaceIcon(iconUrl: string | null, name: string) {
-  if (iconUrl?.startsWith("piko:")) {
-    const id = iconUrl.slice(5);
-    const folder = AVATAR_ICON_IDS.has(id) ? "avatars" : "icons";
-    return <img src={pikoAsset(`${folder}/${id}.svg`)} alt={name} className="h-5 w-5 rounded-md object-cover" />;
-  }
-  if (iconUrl) {
-    return <img src={iconUrl} alt={name} className="h-5 w-5 rounded-md object-cover" />;
-  }
-  return (
-    <span className="flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-br from-coral-500 to-amberwarm-400 text-[10px] font-extrabold text-white">
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  );
-}
+const SESSION_KEY = "piko_space_session_v2";
+const THEME_KEY = "piko_space_theme_v1";
+const PENDING_INVITE_KEY = "piko_pending_invite_v1";
 
 interface StoredSession {
   token: string;
-  apiMode: ApiMode;
-  apiBaseUrl: string;
+  apiBaseUrl?: string;
 }
 
 export default function App() {
-  const [darkMode, setDarkMode] = useState(true);
-  const [apiMode, setApiMode] = useState<ApiMode>(() => {
+  const { lang, toggleLang, tx } = useI18n();
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
-      const saved = localStorage.getItem(SESSION_KEY);
-      if (saved) return (JSON.parse(saved) as StoredSession).apiMode || "mock";
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "light") return false;
     } catch {
       // ignore
     }
-    return "mock";
+    return true;
   });
-  const [apiBaseUrl, setApiBaseUrl] = useState<string>(() => {
-    try {
-      const saved = localStorage.getItem(SESSION_KEY);
-      if (saved) return (JSON.parse(saved) as StoredSession).apiBaseUrl || "http://localhost:8080/api";
-    } catch {
-      // ignore
-    }
-    return "http://localhost:8080/api";
-  });
+
+  const apiBaseUrl = DEFAULT_API_BASE_URL;
+
   const [token, setToken] = useState<string | null>(() => {
     try {
+      // Purge any legacy offline mock keys
+      localStorage.removeItem("piko_space_mock_db_v1");
+      localStorage.removeItem("piko_space_session_v1");
       const saved = localStorage.getItem(SESSION_KEY);
-      if (saved) return (JSON.parse(saved) as StoredSession).token || null;
+      if (saved) {
+        const parsed = JSON.parse(saved) as StoredSession;
+        if (parsed.token && !parsed.token.startsWith("mock.")) {
+          return parsed.token;
+        }
+      }
     } catch {
       // ignore
     }
@@ -87,9 +76,28 @@ export default function App() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [nicknameOpen, setNicknameOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [showModeMenu, setShowModeMenu] = useState(false);
+  const [pendingInviteCode, setPendingInviteCode] = useState<string | null>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get("invite");
+      if (fromUrl) {
+        const clean = extractInviteCode(fromUrl);
+        if (clean) {
+          sessionStorage.setItem(PENDING_INVITE_KEY, clean);
+          params.delete("invite");
+          const nextSearch = params.toString();
+          const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+          window.history.replaceState({}, "", cleanUrl);
+          return clean;
+        }
+      }
+      return sessionStorage.getItem(PENDING_INVITE_KEY) || null;
+    } catch {
+      return null;
+    }
+  });
 
-  const api = useMemo(() => createApiClient({ mode: apiMode, baseUrl: apiBaseUrl }), [apiMode, apiBaseUrl]);
+  const api = useMemo(() => createApiClient(apiBaseUrl), [apiBaseUrl]);
   const activeServer = useMemo(
     () => servers.find((s) => s.id === activeServerId) || servers[0] || null,
     [servers, activeServerId]
@@ -97,19 +105,24 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
+    try {
+      localStorage.setItem(THEME_KEY, darkMode ? "dark" : "light");
+    } catch {
+      // ignore
+    }
   }, [darkMode]);
 
   useEffect(() => {
     try {
       if (token) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ token, apiMode, apiBaseUrl }));
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ token, apiBaseUrl }));
       } else {
         localStorage.removeItem(SESSION_KEY);
       }
     } catch {
       // ignore
     }
-  }, [token, apiMode, apiBaseUrl]);
+  }, [token, apiBaseUrl]);
 
   const refreshAll = useCallback(async () => {
     if (!token) return;
@@ -122,17 +135,25 @@ export default function App() {
         prev && serverList.some((s) => s.id === prev) ? prev : serverList[0]?.id ?? null
       );
     } catch (err) {
-      setBootError(err instanceof Error ? err.message : "Phiên làm việc đã hết hạn");
+      setBootError(
+        err instanceof Error ? err.message : tx("Session expired", "Phiên đăng nhập đã hết hạn")
+      );
       setCurrentUser(null);
       setToken(null);
     }
-  }, [api, token]);
+  }, [api, token, tx]);
 
   useEffect(() => {
     if (token) {
       refreshAll();
     }
-  }, [token, apiMode, refreshAll]);
+  }, [token, refreshAll]);
+
+  useEffect(() => {
+    if (token && currentUser && pendingInviteCode) {
+      setCreateJoinOpen(true);
+    }
+  }, [token, currentUser, pendingInviteCode]);
 
   const refreshMembers = useCallback(async () => {
     if (!token || !activeServer) return;
@@ -176,24 +197,25 @@ export default function App() {
 
   const handleLeaveServer = async () => {
     if (!token || !activeServer) return;
-    if (!window.confirm(`Rời khỏi Không gian "${activeServer.name}"?`)) return;
+    if (
+      !window.confirm(
+        tx(
+          `Leave Space "${activeServer.name}"?`,
+          `Rời khỏi Không gian "${activeServer.name}"?`
+        )
+      )
+    )
+      return;
     try {
       await api.leaveServer(token, activeServer.id);
       const next = servers.filter((s) => s.id !== activeServer.id);
       setServers(next);
       setActiveServerId(next[0]?.id ?? null);
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Không thể rời Không gian");
+      alert(
+        err instanceof Error ? err.message : tx("Cannot leave Space", "Không thể rời Không gian")
+      );
     }
-  };
-
-  const handleSwitchMode = (nextMode: ApiMode) => {
-    setApiMode(nextMode);
-    setShowModeMenu(false);
-    setToken(null);
-    setCurrentUser(null);
-    setServers([]);
-    setActiveServerId(null);
   };
 
   const currentMember = useMemo(
@@ -211,7 +233,6 @@ export default function App() {
           token,
           apiBaseUrl,
           wsUrl: deriveWsUrl(apiBaseUrl),
-          apiMode,
           onRefreshMembers: refreshMembers,
           onRefreshRoles: refreshRoles,
           onOpenServerSettings: () => setSettingsOpen(true),
@@ -231,15 +252,13 @@ export default function App() {
       {!token || !currentUser ? (
         <div className="relative z-10 flex h-full flex-col">
           {bootError && (
-            <div className="mx-auto mt-4 rounded-xl border border-coral-500/40 bg-coral-500/20 px-4 py-2 text-xs font-medium text-coral-400 backdrop-blur-md">
+            <div className="mx-auto mt-4 flex items-center gap-2 rounded-2xl border border-coral-500/40 bg-coral-500/20 px-4 py-2 text-xs font-semibold text-coral-400 backdrop-blur-md">
+              <PikoIcon name="warning" size={15} />
               {bootError}
             </div>
           )}
           <AuthScreen
-            apiMode={apiMode}
             apiBaseUrl={apiBaseUrl}
-            onChangeMode={setApiMode}
-            onChangeBaseUrl={setApiBaseUrl}
             onAuthenticated={handleAuthenticated}
             darkMode={darkMode}
             onToggleTheme={() => setDarkMode((d) => !d)}
@@ -247,25 +266,22 @@ export default function App() {
         </div>
       ) : (
         <div className="relative z-10 flex h-full w-full flex-col overflow-hidden">
-          <header className="bento-card mx-3 mt-3 flex h-[60px] shrink-0 items-center justify-between gap-3 px-3.5">
+          {/* Top Floating Bento Dock */}
+          <header className="bento-card mx-3 mt-3 flex h-[64px] shrink-0 items-center justify-between gap-2.5 px-3.5">
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <div className="flex shrink-0 items-center gap-2 border-r border-white/10 pr-2">
-                <img
-                  src={pikoAsset("Piko.png")}
-                  alt="Piko Space"
-                  className="h-9 w-9 rounded-xl object-cover shadow-glow-coral"
-                />
-                <div className="hidden sm:block">
-                  <div className="text-sm font-extrabold leading-none tracking-tight text-ink">
-                    Piko Space
-                  </div>
-                  <div className="mt-0.5 text-[10px] font-semibold text-mint-400">
-                    {apiMode === "mock" ? "DEMO OFFLINE" : "LIVE BACKEND"}
-                  </div>
-                </div>
+              {/* Brand Emblem */}
+              <div className="flex shrink-0 items-center gap-2.5 border-r piko-divider pr-3">
+                <PikoBrandMark size={38} animated={true} />
+                <span className="hidden text-sm font-extrabold tracking-tight text-ink sm:inline">
+                  Piko Space
+                </span>
               </div>
 
-              <nav className="piko-scroll flex min-w-0 items-center gap-1.5 overflow-x-auto py-1">
+              {/* Horizontal Space Switcher Dock */}
+              <nav
+                aria-label={tx("Spaces", "Không gian")}
+                className="piko-scroll-none flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1"
+              >
                 {servers.map((s) => {
                   const active = activeServer?.id === s.id;
                   return (
@@ -273,101 +289,55 @@ export default function App() {
                       key={s.id}
                       type="button"
                       onClick={() => setActiveServerId(s.id)}
-                      className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                      className={`group relative flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1.5 text-xs font-extrabold transition ${
                         active
-                          ? "bg-gradient-to-r from-coral-500/90 to-coral-400/90 text-white shadow-glow-coral"
-                          : "piko-pill text-ink-soft hover:border-mint-400/40 hover:text-ink"
+                          ? "bg-gradient-to-r from-coral-500 via-coral-500 to-coral-400 text-white shadow-glow-coral"
+                          : "piko-pill text-ink-soft hover:border-coral-400/40 hover:text-ink"
                       }`}
                     >
-                      {renderSpaceIcon(s.iconUrl, s.name)}
-                      <span className="max-w-[140px] truncate">{s.name}</span>
+                      <PikoSpaceBadge iconUrl={s.iconUrl} name={s.name} size="sm" active={active} />
+                      <span className="max-w-[144px] truncate">{s.name}</span>
+                      {s.ownerId === currentUser.id && (
+                        <PikoIcon name="crown" size={12} className={active ? "" : "opacity-75"} />
+                      )}
                     </button>
                   );
                 })}
-                <button
-                  type="button"
-                  onClick={() => setCreateJoinOpen(true)}
-                  className="flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-mint-400/50 bg-mint-400/10 px-3 py-1.5 text-xs font-bold text-mint-400 transition hover:bg-mint-400/20"
-                  title="Tạo hoặc gia nhập Không gian"
-                >
-                  <PikoIcon name="add" size={14} />
-                  <span className="hidden md:inline">Không gian</span>
-                </button>
               </nav>
+
+              <button
+                type="button"
+                onClick={() => setCreateJoinOpen(true)}
+                className="flex shrink-0 items-center gap-1.5 rounded-2xl border border-dashed border-mint-400/55 bg-mint-400/12 px-2.5 py-1.5 text-xs font-extrabold text-mint-400 transition hover:bg-mint-400/22"
+                title={tx("Create or join Space", "Tạo hoặc gia nhập Không gian")}
+              >
+                <PikoIcon name="add" size={15} />
+                <span className="hidden xl:inline">{tx("New Space", "Không gian mới")}</span>
+              </button>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setShowModeMenu((v) => !v)}
-                  className={`piko-pill flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition ${
-                    apiMode === "mock" ? "text-mint-400" : "text-amberwarm-400"
-                  }`}
-                  title="Chuyển chế độ Mock / Server thật"
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      apiMode === "mock" ? "bg-mint-400" : "bg-amberwarm-400"
-                    }`}
-                  />
-                  <span className="hidden lg:inline">{apiMode === "mock" ? "Mock" : "Server"}</span>
-                </button>
-                {showModeMenu && (
-                  <div className="bento-modal absolute right-0 top-11 z-40 w-64 space-y-2 p-3 text-xs">
-                    <div className="font-bold text-ink">Nguồn dữ liệu Backend</div>
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchMode("mock")}
-                      className={`w-full rounded-xl px-3 py-2 text-left font-semibold transition ${
-                        apiMode === "mock"
-                          ? "bg-mint-400/20 text-mint-400 ring-1 ring-mint-400/40"
-                          : "piko-pill text-ink-soft"
-                      }`}
-                    >
-                      🧪 Mock Offline (localStorage)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchMode("real")}
-                      className={`w-full rounded-xl px-3 py-2 text-left font-semibold transition ${
-                        apiMode === "real"
-                          ? "bg-amberwarm-400/20 text-amberwarm-400 ring-1 ring-amberwarm-400/40"
-                          : "piko-pill text-ink-soft"
-                      }`}
-                    >
-                      🌐 Backend thật (Spring Boot)
-                    </button>
-                    <input
-                      type="text"
-                      value={apiBaseUrl}
-                      onChange={(e) => setApiBaseUrl(e.target.value)}
-                      className="piko-pill w-full rounded-lg px-2.5 py-1.5 font-mono text-[10px] text-ink outline-none"
-                    />
-                    {apiMode === "mock" && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          mockEngine.resetDemoData();
-                          refreshAll();
-                          setShowModeMenu(false);
-                        }}
-                        className="w-full rounded-lg border border-white/10 py-1 text-[11px] text-ink-muted hover:text-ink"
-                      >
-                        Đặt lại dữ liệu mẫu
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
+            {/* Right Utility & Profile Capsule */}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={toggleLang}
+                className="piko-pill flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-extrabold text-mint-400 hover:border-mint-400/60"
+                title={tx("Switch to Vietnamese", "Chuyển sang Tiếng Anh")}
+              >
+                <PikoIcon name="language" size={15} />
+                <span>{lang === "en" ? "EN" : "VI"}</span>
+              </button>
 
               <button
                 type="button"
                 onClick={() => setDarkMode((d) => !d)}
-                className="piko-pill rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-soft transition hover:text-ink"
-                title="Chuyển giao diện Sáng / Tối"
+                className="piko-pill flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-ink-soft hover:border-amberwarm-400/50 hover:text-ink"
+                title={darkMode ? tx("Light theme", "Giao diện Sáng") : tx("Dark theme", "Giao diện Tối")}
               >
-                {darkMode ? "☀️" : "🌙"}
+                <PikoIcon name="palette" size={16} />
+                <span className="hidden 2xl:inline">
+                  {darkMode ? tx("Dark", "Tối") : tx("Light", "Sáng")}
+                </span>
               </button>
 
               {activeServer && (
@@ -375,16 +345,17 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setInviteOpen(true)}
-                    className="piko-pill hidden rounded-xl p-2 text-ink-soft transition hover:border-mint-400/50 hover:text-ink md:flex"
-                    title="Mời bạn bè"
+                    className="piko-pill hidden h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-ink-soft hover:border-mint-400/50 hover:text-ink md:flex"
+                    title={tx("Invite", "Mời bạn bè")}
                   >
                     <PikoIcon name="invite" size={16} />
+                    <span className="hidden 2xl:inline">{tx("Invite", "Mời")}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setSettingsOpen(true)}
-                    className="piko-pill flex rounded-xl p-2 text-ink-soft transition hover:border-coral-400/50 hover:text-ink"
-                    title="Cài đặt Không gian, Vai trò & Danh sách chặn"
+                    className="piko-pill flex h-9 w-9 items-center justify-center rounded-xl text-ink-soft hover:border-coral-400/50 hover:text-ink"
+                    title={tx("Space Settings", "Cài đặt Không gian")}
                   >
                     <PikoIcon name="settings" size={16} />
                   </button>
@@ -394,22 +365,20 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setWardrobeOpen(true)}
-                className="piko-pill flex items-center gap-2 rounded-2xl py-1 pl-1.5 pr-3 transition hover:border-coral-400/50"
-                title="Mở Hồ sơ & Kho Trang trí Piko 300"
+                className="group flex items-center gap-2 rounded-2xl border border-coral-400/35 bg-gradient-to-r from-coral-500/15 via-transparent to-mint-400/15 py-1 pl-1.5 pr-3 transition hover:border-coral-400/70 hover:shadow-glow-coral"
+                title={tx("Profile & Wardrobe", "Hồ sơ & Tủ đồ")}
               >
                 <PikoAvatar
                   avatarUrl={currentUser.avatarUrl}
                   decorationUrl={currentUser.avatarDecorationUrl}
                   name={currentUser.username}
-                  size={36}
+                  size={38}
                   animated={true}
+                  statusDot="online"
                 />
-                <div className="hidden text-left lg:block">
-                  <div className="max-w-[110px] truncate text-xs font-bold leading-tight text-ink">
-                    {currentMember?.displayName || currentUser.username}
-                  </div>
-                  <div className="text-[10px] font-medium text-coral-400">Kho Piko 300</div>
-                </div>
+                <span className="hidden max-w-[116px] truncate text-xs font-extrabold text-ink lg:inline">
+                  {currentMember?.displayName || currentUser.username}
+                </span>
               </button>
             </div>
           </header>
@@ -420,18 +389,18 @@ export default function App() {
             </div>
           ) : (
             <div className="flex flex-1 items-center justify-center p-6">
-              <div className="bento-card max-w-md p-8 text-center">
-                <img src={pikoAsset("Piko.png")} alt="Piko" className="mx-auto h-16 w-16 rounded-2xl" />
-                <h2 className="mt-4 text-lg font-bold text-ink">Chưa có Không gian nào</h2>
-                <p className="mt-2 text-xs text-ink-soft">
-                  Hãy tạo một Không gian cộng đồng mới hoặc nhập mã mời từ bạn bè để bắt đầu.
-                </p>
+              <div className="bento-card max-w-sm p-8 text-center">
+                <PikoBrandMark size={64} animated={true} className="mx-auto" />
+                <h2 className="mt-4 text-base font-extrabold text-ink">
+                  {tx("No Spaces Yet", "Chưa có Không gian nào")}
+                </h2>
                 <button
                   type="button"
                   onClick={() => setCreateJoinOpen(true)}
-                  className="mt-5 rounded-xl bg-coral-500 px-5 py-2.5 text-sm font-bold text-white shadow-glow-coral"
+                  className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-coral-500 to-coral-400 px-5 py-2.5 text-sm font-extrabold text-white shadow-glow-coral"
                 >
-                  + Tạo / Gia nhập Không gian
+                  <PikoIcon name="add" size={16} />
+                  {tx("Create or Join Space", "Tạo / Gia nhập Không gian")}
                 </button>
               </div>
             </div>
@@ -458,6 +427,15 @@ export default function App() {
             onClose={() => setCreateJoinOpen(false)}
             token={token}
             api={api}
+            initialInviteCode={pendingInviteCode}
+            onConsumeInitialInvite={() => {
+              setPendingInviteCode(null);
+              try {
+                sessionStorage.removeItem(PENDING_INVITE_KEY);
+              } catch {
+                // ignore
+              }
+            }}
             onJoined={(s) => {
               setServers((prev) => (prev.some((x) => x.id === s.id) ? prev : [...prev, s]));
               setActiveServerId(s.id);

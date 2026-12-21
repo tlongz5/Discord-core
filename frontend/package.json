@@ -17,11 +17,14 @@
     "dist:mac": "npm run build && electron-builder --mac"
   },
   "dependencies": {
+    "jsqr": "^1.4.0",
     "livekit-client": "^2.9.0",
+    "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
@@ -49,7 +52,12 @@
     "win": {
       "icon": "electron/icon.png",
       "target": [
-        { "target": "nsis", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -60,13 +68,19 @@
       "icon": "electron/icon.png",
       "category": "Network",
       "maintainer": "Piko Space Team <pikospace@example.com>",
-      "target": ["AppImage", "deb"]
+      "target": [
+        "AppImage",
+        "deb"
+      ]
     },
     "mac": {
       "icon": "electron/icon.png",
       "category": "public.app-category.social-networking",
       "identity": null,
-      "target": ["dmg", "zip"]
+      "target": [
+        "dmg",
+        "zip"
+      ]
     }
   }
 }

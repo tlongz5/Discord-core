@@ -171,6 +171,20 @@ class MessageSocketIntegrationTest {
     }
 
     @Test
+    void supportsMessagingInForumChannels() throws Exception {
+        long serverId = channels.findById(textId).orElseThrow().getServerId();
+        long forumId = channelService.createChannel(owner, serverId,
+                new CreateChannelRequest("ideas-forum", ChannelType.FORUM, categoryId)).id();
+        Client c = new Client();
+        c.authenticate(owner, forumId);
+        assertEquals(forumId, c.next("CONNECTED").get("channelId").asLong());
+        c.send(Map.of("type", "SEND", "content", "# Dark Mode Polish\nLet's refine shadows!"));
+        JsonNode created = c.next("MESSAGE_CREATED");
+        assertEquals(forumId, created.get("channelId").asLong());
+        assertEquals("# Dark Mode Polish\nLet's refine shadows!", created.get("content").asString());
+    }
+
+    @Test
     void expiresConnectedSocketEvenWhenIdle() throws Exception {
         Client client = new Client();
         JwtService shortLived = new JwtService(encoder, new JwtProperties(

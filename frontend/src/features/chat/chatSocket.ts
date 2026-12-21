@@ -1,4 +1,3 @@
-import { mockEngine } from "../../core/mockEngine";
 import { MessageResponse } from "../../shared/contracts";
 
 export type SocketStatus = "connecting" | "connected" | "disconnected" | "forbidden";
@@ -18,60 +17,6 @@ export interface ChatConnection {
   edit: (messageId: number, content: string) => void;
   remove: (messageId: number) => void;
   close: () => void;
-}
-
-export function connectMockChat(
-  channelId: number,
-  token: string,
-  handlers: ChatSocketHandlers
-): ChatConnection {
-  let closed = false;
-  const timer = setTimeout(() => {
-    if (closed) return;
-    try {
-      const history = mockEngine.getHistory(token, channelId, undefined, 50);
-      handlers.onStatus("connected");
-      handlers.onHistory(history, false);
-    } catch (err) {
-      handlers.onStatus("forbidden", err instanceof Error ? err.message : "Không có quyền xem kênh");
-    }
-  }, 60);
-
-  return {
-    loadOlder(beforeId: number, limit = 50) {
-      try {
-        handlers.onHistory(mockEngine.getHistory(token, channelId, beforeId, limit), true);
-      } catch (err) {
-        handlers.onError(403, err instanceof Error ? err.message : "Không tải được lịch sử");
-      }
-    },
-    send(content: string, attachmentUrl: string | null) {
-      try {
-        handlers.onCreated(mockEngine.sendMessage(token, channelId, content, attachmentUrl));
-      } catch (err) {
-        handlers.onError(403, err instanceof Error ? err.message : "Không gửi được tin nhắn");
-      }
-    },
-    edit(messageId: number, content: string) {
-      try {
-        handlers.onUpdated(mockEngine.editMessage(token, channelId, messageId, content));
-      } catch (err) {
-        handlers.onError(403, err instanceof Error ? err.message : "Không sửa được tin nhắn");
-      }
-    },
-    remove(messageId: number) {
-      try {
-        mockEngine.deleteMessage(token, channelId, messageId);
-        handlers.onDeleted(messageId);
-      } catch (err) {
-        handlers.onError(403, err instanceof Error ? err.message : "Không xóa được tin nhắn");
-      }
-    },
-    close() {
-      closed = true;
-      clearTimeout(timer);
-    },
-  };
 }
 
 export function connectRealChat(
@@ -98,7 +43,7 @@ export function connectRealChat(
     try {
       ws = new WebSocket(wsUrl);
     } catch {
-      handlers.onStatus("disconnected", "URL WebSocket không hợp lệ");
+      handlers.onStatus("disconnected", "Invalid WebSocket URL");
       return;
     }
 
@@ -130,7 +75,7 @@ export function connectRealChat(
             handlers.onDeleted(Number(frame.data.messageId));
             break;
           case "ERROR":
-            handlers.onError(Number(frame.data?.code ?? 400), String(frame.data?.message ?? "Lỗi WebSocket"));
+            handlers.onError(Number(frame.data?.code ?? 400), String(frame.data?.message ?? "Error"));
             break;
         }
       } catch {
@@ -141,10 +86,10 @@ export function connectRealChat(
     ws.onclose = (ev) => {
       if (manuallyClosed) return;
       if (ev.code === 1008) {
-        handlers.onStatus("forbidden", "Phiên hết hạn hoặc bạn đã mất quyền xem kênh (mã đóng 1008).");
+        handlers.onStatus("forbidden");
         return;
       }
-      handlers.onStatus("disconnected", "Mất kết nối WebSocket, đang thử kết nối lại...");
+      handlers.onStatus("disconnected");
       const delay = Math.min(8000, 1000 * Math.pow(2, attempts++));
       reconnectTimer = setTimeout(openSocket, delay);
     };

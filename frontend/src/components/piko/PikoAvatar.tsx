@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { pikoAsset } from "../../shared/contracts";
 
 interface PikoAvatarProps {
@@ -7,6 +7,7 @@ interface PikoAvatarProps {
   name?: string;
   size?: number;
   animated?: boolean;
+  statusDot?: "online" | "speaking" | null;
   className?: string;
 }
 
@@ -33,10 +34,20 @@ export const PikoAvatar: React.FC<PikoAvatarProps> = ({
   name = "Piko",
   size = 44,
   animated = true,
+  statusDot = null,
   className = "",
 }) => {
   const [imgError, setImgError] = useState(false);
   const [fxError, setFxError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [avatarUrl]);
+
+  useEffect(() => {
+    setFxError(false);
+  }, [decorationUrl]);
+
   const avatar = resolveAvatarSrc(avatarUrl);
   const fxSrc = resolveDecorationSrc(decorationUrl, animated);
   const fxStaticSrc = resolveDecorationSrc(decorationUrl, false);
@@ -53,7 +64,11 @@ export const PikoAvatar: React.FC<PikoAvatarProps> = ({
           src={avatar.src}
           alt={name}
           onError={() => setImgError(true)}
-          className={avatar.isPiko ? "piko-svg-art bg-twilight-700/60" : "piko-custom-photo bg-twilight-700/60"}
+          className={
+            avatar.isPiko
+              ? "piko-svg-art bg-twilight-800/70 ring-1 ring-white/10"
+              : "piko-custom-photo bg-twilight-800/70 ring-1 ring-white/10"
+          }
           draggable={false}
         />
       ) : (
@@ -74,10 +89,23 @@ export const PikoAvatar: React.FC<PikoAvatarProps> = ({
             src={fxSrc}
             alt=""
             aria-hidden="true"
+            className="piko-pixel"
             onError={() => setFxError(true)}
             draggable={false}
           />
         </picture>
+      )}
+
+      {statusDot && (
+        <span
+          className={`pointer-events-none absolute bottom-[12%] right-[12%] rounded-full ring-2 ring-twilight-900 ${
+            statusDot === "speaking" ? "bg-mint-300 animate-pulse" : "bg-mint-400"
+          }`}
+          style={{
+            width: Math.max(8, Math.round(size * 0.2)),
+            height: Math.max(8, Math.round(size * 0.2)),
+          }}
+        />
       )}
     </span>
   );

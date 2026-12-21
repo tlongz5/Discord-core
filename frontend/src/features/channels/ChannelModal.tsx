@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { PikoApiClient } from "../../core/apiClient";
 import { ChannelResponse, ChannelType, ServerResponse } from "../../shared/contracts";
+import { useI18n } from "../../shared/i18n";
 import { PikoIcon } from "../../components/piko/PikoIcon";
+import { PikoModal } from "../../components/piko/PikoModal";
 
 interface ChannelModalProps {
   open: boolean;
@@ -16,14 +18,6 @@ interface ChannelModalProps {
   onSaved: (createdOrUpdated?: ChannelResponse) => Promise<void>;
 }
 
-const CHANNEL_TYPES: Array<{ type: ChannelType; label: string; icon: string }> = [
-  { type: "TEXT", label: "Trò chuyện (TEXT)", icon: "chat" },
-  { type: "VOICE", label: "Phòng thoại (VOICE)", icon: "voice" },
-  { type: "STAGE", label: "Sân khấu (STAGE)", icon: "live" },
-  { type: "FORUM", label: "Diễn đàn (FORUM)", icon: "thread" },
-  { type: "CATEGORY", label: "Danh mục (CATEGORY)", icon: "folder" },
-];
-
 export const ChannelModal: React.FC<ChannelModalProps> = ({
   open,
   onClose,
@@ -36,11 +30,45 @@ export const ChannelModal: React.FC<ChannelModalProps> = ({
   api,
   onSaved,
 }) => {
+  const { tx } = useI18n();
   const [name, setName] = useState("");
   const [type, setType] = useState<ChannelType>("TEXT");
   const [parentId, setParentId] = useState<number | null>(defaultParentId);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const channelTypes: Array<{ type: ChannelType; label: string; desc: string; icon: string }> = [
+    {
+      type: "TEXT",
+      label: tx("Chat Room (TEXT)", "Phòng Trò chuyện"),
+      desc: tx("Instant messages, images & Piko stickers", "Tin nhắn tức thì, hình ảnh & nhãn dán Piko"),
+      icon: "chat",
+    },
+    {
+      type: "VOICE",
+      label: tx("Audio Lounge (VOICE)", "Phòng Sóng âm"),
+      desc: tx("Voice chat, camera & screen sharing", "Đàm thoại giọng nói, bật camera & chia sẻ màn hình"),
+      icon: "voice",
+    },
+    {
+      type: "STAGE",
+      label: tx("Live Stage (STAGE)", "Sân khấu Trực tiếp"),
+      desc: tx("Moderated talks & showcases via SPEAK perm", "Phát biểu và trình diễn theo quyền SPEAK"),
+      icon: "live",
+    },
+    {
+      type: "FORUM",
+      label: tx("Topic Forum (FORUM)", "Diễn đàn Chủ đề"),
+      desc: tx("Structured ideas, feedback & discussions", "Thảo luận theo mạch ý kiến và góp ý"),
+      icon: "thread",
+    },
+    {
+      type: "CATEGORY",
+      label: tx("Room Category (CATEGORY)", "Danh mục Nhóm kênh"),
+      desc: tx("Group related rooms & apply shared permissions", "Gom các phòng liên quan và áp dụng quyền chung"),
+      icon: "folder",
+    },
+  ];
 
   useEffect(() => {
     if (!open) return;
@@ -55,8 +83,6 @@ export const ChannelModal: React.FC<ChannelModalProps> = ({
       setParentId(defaultParentId ?? categories[0]?.id ?? null);
     }
   }, [open, mode, targetChannel, defaultParentId]);
-
-  if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +102,9 @@ export const ChannelModal: React.FC<ChannelModalProps> = ({
       await onSaved(result);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không thể lưu kênh");
+      setError(
+        err instanceof Error ? err.message : tx("Could not save room", "Không thể lưu kênh")
+      );
     } finally {
       setSaving(false);
     }
@@ -86,8 +114,14 @@ export const ChannelModal: React.FC<ChannelModalProps> = ({
     if (!targetChannel) return;
     const msg =
       targetChannel.type === "CATEGORY"
-        ? `Xóa danh mục "${targetChannel.name}"? (Phải xóa hết kênh con trước.)`
-        : `Xóa kênh "${targetChannel.name}" và toàn bộ tin nhắn bên trong?`;
+        ? tx(
+            `Delete category "${targetChannel.name}"? (All child rooms must be deleted first.)`,
+            `Xóa danh mục "${targetChannel.name}"? (Phải xóa hết kênh con trước.)`
+          )
+        : tx(
+            `Delete room "${targetChannel.name}" and all messages inside?`,
+            `Xóa kênh "${targetChannel.name}" và toàn bộ tin nhắn bên trong?`
+          );
     if (!window.confirm(msg)) return;
     setSaving(true);
     setError(null);
@@ -96,61 +130,75 @@ export const ChannelModal: React.FC<ChannelModalProps> = ({
       await onSaved();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không thể xóa kênh");
+      setError(
+        err instanceof Error ? err.message : tx("Could not delete room", "Không thể xóa kênh")
+      );
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
-      <div className="bento-modal animate-pop-in w-full max-w-md p-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-ink">
-            {mode === "edit" ? `Chỉnh sửa: ${targetChannel?.name}` : "Tạo danh mục / kênh mới"}
-          </h2>
-          <button onClick={onClose} className="piko-pill rounded-xl p-1.5 text-ink-soft hover:text-ink">
-            <PikoIcon name="close" size={16} />
-          </button>
-        </div>
-
+    <PikoModal
+      open={open}
+      onClose={onClose}
+      title={
+        mode === "edit"
+          ? tx(`Edit: ${targetChannel?.name}`, `Chỉnh sửa: ${targetChannel?.name}`)
+          : tx("Create New Room / Category", "Tạo Phòng / Danh Mục Mới")
+      }
+      subtitle={`${tx("Space:", "Không gian:")} ${server.name}`}
+      icon="channel"
+      maxWidthClass="max-w-md"
+    >
+      <div className="piko-scroll overflow-y-auto p-6">
         {error && (
-          <div className="mt-3 rounded-xl border border-coral-500/40 bg-coral-500/15 px-3 py-2 text-xs text-coral-400">
-            {error}
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-coral-500/40 bg-coral-500/15 px-3 py-2 text-xs font-semibold text-coral-400">
+            <PikoIcon name="warning" size={14} />
+            <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "create" && (
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Loại kênh</label>
+              <label className="mb-1.5 block text-xs font-bold text-ink-soft">
+                {tx("Select Room Type", "Chọn loại phòng")}
+              </label>
               <div className="grid grid-cols-1 gap-1.5">
-                {CHANNEL_TYPES.map((ct) => (
+                {channelTypes.map((ct) => (
                   <button
                     key={ct.type}
                     type="button"
                     onClick={() => setType(ct.type)}
-                    className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    className={`flex items-center gap-3 rounded-2xl border px-3 py-2 text-left transition ${
                       type === ct.type
-                        ? "border-coral-400 bg-coral-500/20 text-ink"
-                        : "border-white/10 bg-white/5 text-ink-soft hover:border-white/25"
+                        ? "border-coral-400 bg-coral-500/20 text-ink shadow-glow-coral"
+                        : "piko-pill text-ink-soft hover:text-ink"
                     }`}
                   >
-                    <PikoIcon name={ct.icon} size={16} />
-                    {ct.label}
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10">
+                      <PikoIcon name={ct.icon} size={17} />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-extrabold">{ct.label}</div>
+                      <div className="truncate text-[10px] text-ink-muted">{ct.desc}</div>
+                    </div>
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          {mode === "create" && type !== "CATEGORY" && (
+          {mode === "create" && type !== "CATEGORY" && categories.length > 0 && (
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Thuộc danh mục</label>
+              <label className="mb-1.5 block text-xs font-bold text-ink-soft">
+                {tx("Parent Category", "Đặt trong danh mục")}
+              </label>
               <select
                 value={parentId ?? ""}
                 onChange={(e) => setParentId(e.target.value ? Number(e.target.value) : null)}
-                className="piko-pill w-full rounded-xl px-3 py-2 text-xs text-ink outline-none"
+                className="piko-sunken w-full rounded-xl px-3 py-2.5 text-xs font-semibold text-ink outline-none"
               >
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id} className="bg-twilight-900 text-white">
@@ -162,15 +210,22 @@ export const ChannelModal: React.FC<ChannelModalProps> = ({
           )}
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Tên</label>
+            <label className="mb-1.5 block text-xs font-bold text-ink-soft">
+              {tx("Display Name", "Tên hiển thị")}
+            </label>
             <input
               type="text"
               required
+              autoFocus
               maxLength={100}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={type === "CATEGORY" ? "Khu vực dự án" : "thảo-luận-chung"}
-              className="piko-pill w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none focus:border-coral-400"
+              placeholder={
+                type === "CATEGORY"
+                  ? tx("Creative Studio", "Khu vực Sáng tạo")
+                  : tx("late-night-lounge", "trò-chuyện-đêm")
+              }
+              className="piko-sunken w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold text-ink outline-none focus:border-coral-400"
             />
           </div>
 
@@ -180,9 +235,10 @@ export const ChannelModal: React.FC<ChannelModalProps> = ({
                 type="button"
                 disabled={saving}
                 onClick={handleDelete}
-                className="rounded-xl border border-coral-500/40 bg-coral-500/15 px-3.5 py-2 text-xs font-bold text-coral-400 hover:bg-coral-500/25"
+                className="inline-flex items-center gap-1 rounded-xl border border-coral-500/40 bg-coral-500/15 px-3.5 py-2 text-xs font-extrabold text-coral-400 hover:bg-coral-500/25"
               >
-                Xóa
+                <PikoIcon name="trash" size={14} />
+                {tx("Delete", "Xóa")}
               </button>
             ) : (
               <span />
@@ -190,13 +246,18 @@ export const ChannelModal: React.FC<ChannelModalProps> = ({
             <button
               type="submit"
               disabled={saving || !name.trim()}
-              className="rounded-xl bg-coral-500 px-5 py-2 text-xs font-bold text-white shadow-glow-coral hover:brightness-110 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-coral-500 to-coral-400 px-5 py-2.5 text-xs font-extrabold text-white shadow-glow-coral hover:brightness-110 disabled:opacity-50"
             >
-              {saving ? "Đang lưu..." : mode === "edit" ? "Cập nhật" : "Tạo mới"}
+              <PikoIcon name="verified" size={14} />
+              {saving
+                ? tx("Saving...", "Đang lưu...")
+                : mode === "edit"
+                ? tx("Save Changes", "Lưu thay đổi")
+                : tx("Create Now", "Tạo ngay")}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </PikoModal>
   );
 };

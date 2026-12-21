@@ -163,7 +163,6 @@ export interface ServerWorkspaceProps {
   token: string;
   apiBaseUrl: string;
   wsUrl: string;
-  apiMode: "mock" | "real";
   onRefreshMembers: () => Promise<void>;
   onRefreshRoles: () => Promise<void>;
   onOpenServerSettings: () => void;
